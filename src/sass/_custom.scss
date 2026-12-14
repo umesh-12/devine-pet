@@ -1,0 +1,19 @@
+@use "sass:color"; // Importing the Sass color module
+@use "../sass/abstracts/variables" as vars; // Use the 'vars' namespace to access variables
+
+.menu {
+  background: none;
+}
+.header-group-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 0;
+  gap: 32px;
+}
+
+@media only screen and (max-width: 767px) {
+  .grid--5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

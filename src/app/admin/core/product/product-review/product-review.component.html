@@ -1,0 +1,224 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Pet Type List -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Product Review</h3>
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search pet type..."
+            [(ngModel)]="searchTerm"
+            (input)="filterCategories()"
+          />
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-64">
+                  <table class="table" style="width: 100%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 90px">S.N.</th>
+                        <th class="text-center" style="width: 150px">
+                          Product Name
+                        </th>
+                        <th>Customer Name</th>
+                        <th>Review Title</th>
+                        <th>Review Text</th>
+                        <th>Rating</th>
+                        <th>Created Date</th>
+                        <th>Status</th>
+                        <!-- <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th> -->
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedItems; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * pageSize + i + 1 }}
+                        </td>
+                        <td>{{ item.productName }}</td>
+                        <td>{{ item.customerName }}</td>
+                        <td>{{ item.reviewTitle }}</td>
+                        <td>{{ item.reviewText }}</td>
+                        <td>{{ item.rating }}</td>
+                        <td>{{ item.createdDate }}</td>
+                        <td>
+                          <span
+                            [class]="
+                              item.isActive ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isActive ? "Show" : "Hide" }}
+                          </span>
+                        </td>
+
+                        <!-- <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="getByProductId(item.productId)"
+                            >
+                              Edit
+                            </button>
+                          </div>
+                        </td> -->
+                      </tr>
+                      <tr *ngIf="filteredProductReviewList.length === 0">
+                        <td colspan="8" class="text-center text-muted py-3">
+                          No Product Review found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredProductReviewList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                    {{
+                      mathMin(
+                        currentPage * pageSize,
+                        filteredProductReviewList.length
+                      )
+                    }}
+                    of {{ filteredProductReviewList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage - 1)"
+                          aria-label="Previous"
+                        >
+                          <span aria-hidden="true">&laquo;</span>
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumbers"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="setPage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage + 1)"
+                          aria-label="Next"
+                        >
+                          <span aria-hidden="true">&raquo;</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Form -->
+    <div class="col-lg-3 d-none">
+      <div class="card shadow-sm">
+        <form action="" #ProductReviewForm="ngForm">
+          <div class="mb-3">
+            <label class="form-label">Product Name</label>
+            <select
+              id="product"
+              name="product"
+              class="form-control select2"
+              data-placeholder="--Select product--"
+            >
+              <option></option>
+              <option *ngFor="let item of allProducts" [value]="item.productId">
+                {{ item.productName }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Rating </label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="service.ProductReviewModel.rating"
+              name="rating"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Review Title </label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="service.ProductReviewModel.reviewTitle"
+              name="reviewTitle"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Review Text </label>
+            <input
+              type="text"
+              class="form-control"
+              [(ngModel)]="service.ProductReviewModel.reviewText"
+              name="reviewText"
+            />
+          </div>
+
+
+          <div class="flex-wrap gap-2 d-flex">
+            <button
+              type="button"
+              class="btn btn-primary flex-grow-1"
+              (click)="saveProductReview()"
+            >
+              <span
+                *ngIf="isLoading"
+                class="spinner-border spinner-border-sm me-1"
+              ></span>
+              save
+              <!-- {{ service.ProductReviewModel.id !== 0 ? updateData : saveData }} -->
+            </button>
+
+            <button type="button" class="btn btn-danger" (click)="reset()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

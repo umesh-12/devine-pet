@@ -1,0 +1,211 @@
+<!-- CHAT BUTTON -->
+<button
+  *ngIf="!isOpen"
+  class="chat-launcher"
+  type="button"
+  (click)="toggleChat()"
+>
+  <span class="launcher-icon">🐾</span>
+  <span class="launcher-text">Ask Divine AI</span>
+</button>
+
+<!-- CHAT WINDOW -->
+<div *ngIf="isOpen" class="chat-window">
+  <!-- HEADER -->
+  <div class="chat-header">
+    <div class="clinic-info">
+      <div class="clinic-avatar">🐾</div>
+      <div>
+        <div class="clinic-name">Divine Veterinary Clinic</div>
+        <div class="clinic-status">
+          <span class="status-dot"></span>
+          AI Pet Assistant • Online
+        </div>
+      </div>
+    </div>
+    <button type="button" class="close-button" (click)="toggleChat()">×</button>
+  </div>
+
+  <!-- MESSAGES CONTAINER -->
+  <div #scrollContainer class="chat-messages">
+    <!-- WELCOME QUICK QUESTIONS -->
+    <div *ngIf="messages.length === 1" class="quick-section">
+      <div class="quick-title">You can ask me about</div>
+      <div class="quick-buttons">
+        <button
+          type="button"
+          (click)="askQuickQuestion('When should I vaccinate my puppy?')"
+        >
+          💉 Vaccination
+        </button>
+
+        <button
+          type="button"
+          (click)="askQuickQuestion('I want to book an OPD appointment.')"
+        >
+          🏥 Book OPD
+        </button>
+
+        <button
+          type="button"
+          (click)="askQuickQuestion('What services does the clinic provide?')"
+        >
+          🐾 Clinic Services
+        </button>
+
+        <button
+          type="button"
+          (click)="
+            askQuickQuestion(
+              'What should I do before bringing my pet to the clinic?'
+            )
+          "
+        >
+          ❤️ Pet Care
+        </button>
+      </div>
+    </div>
+
+    <!-- CHAT MESSAGES -->
+    <div
+      *ngFor="let msg of messages; trackBy: trackMessage"
+      class="message-row"
+      [class.user-row]="msg.sender === 'user'"
+      [class.ai-row]="msg.sender === 'ai'"
+    >
+      <div *ngIf="msg.sender === 'ai'" class="message-avatar">🐾</div>
+
+      <div class="message-wrapper">
+        <div
+          class="message-bubble"
+          [class.user-message]="msg.sender === 'user'"
+          [class.ai-message]="msg.sender === 'ai'"
+        >
+          {{ msg.text }}
+        </div>
+        <div class="message-time">
+          {{ msg.time | date: "shortTime" }}
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPING INDICATOR -->
+    <div *ngIf="isTyping" class="message-row ai-row">
+      <div class="message-avatar">🐾</div>
+      <div class="typing-bubble">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+
+    <!-- APPOINTMENT CONFIRMATION CARD -->
+    <div
+      *ngIf="showBookingConfirmation && appointmentData"
+      class="appointment-card"
+    >
+      <div class="appointment-card-header">
+        <div>
+          <div class="appointment-title">🏥 OPD Appointment</div>
+          <div class="appointment-subtitle">Please confirm your details</div>
+        </div>
+        <div class="appointment-check">✓</div>
+      </div>
+
+      <div class="appointment-details">
+        <div class="detail-row">
+          <span>Owner</span>
+          <strong>{{ appointmentData.ownerName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Phone</span>
+          <strong>{{ appointmentData.phoneNumber }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Address</span>
+          <strong>{{ appointmentData.address || "-" }}</strong>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-row">
+          <span>Pet</span>
+          <strong>{{ appointmentData.petName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Type</span>
+          <strong>{{ appointmentData.petType || "-" }}</strong>
+        </div>
+
+        <div *ngIf="appointmentData.breed" class="detail-row">
+          <span>Breed</span>
+          <strong>{{ appointmentData.breed }}</strong>
+        </div>
+
+        <div class="detail-divider"></div>
+
+        <div class="detail-row">
+          <span>Date</span>
+          <strong>
+            {{ appointmentData.appointmentDate | date: "dd MMM yyyy" }}
+          </strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Time</span>
+          <strong>{{ appointmentData.appointmentTime }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Reason</span>
+          <strong>
+            {{ appointmentData.reasonForVisit || "OPD Consultation" }}
+          </strong>
+        </div>
+      </div>
+
+      <div class="appointment-actions">
+        <button type="button" class="cancel-booking" (click)="cancelBooking()">
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="confirm-booking"
+          (click)="confirmBooking()"
+        >
+          ✓ Confirm Appointment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INPUT AREA -->
+  <div class="chat-input-area">
+    <textarea
+      [ngModel]="message"
+      (ngModelChange)="message = $event"
+      (keydown.enter)="handleEnter($event)"
+      placeholder="Ask about your pet..."
+      rows="1"
+    ></textarea>
+
+    <button
+      type="button"
+      class="send-button"
+      [disabled]="!message.trim() || isTyping"
+      (click)="sendMessage()"
+    >
+      ➤
+    </button>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="chat-footer">
+    AI-generated information is for general guidance. For medical concerns,
+    consult our veterinarian.
+  </div>
+</div>

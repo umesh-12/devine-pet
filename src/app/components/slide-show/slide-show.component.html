@@ -1,0 +1,156 @@
+<section class="slide-show banner">
+  <div class="container">
+    <div class="row">
+      <div class="col-xl-8 col-12">
+        <section class="splide" #splide>
+          <div class="splide__track">
+            <ul class="splide__list">
+              <!-- <li
+                *ngFor="let item of featuredGalleryList"
+                class="splide__slide"
+              >
+                <img [src]="baseurl + item.imageUrl" alt="" />
+                <div class="slider-content">
+                  <h2>
+                    Serving Fresh, Hygienic & Delicious Catering Experiences
+                  </h2>
+                  <p>
+                    From preparation to presentation, we focus on freshness,
+                    cleanliness, and flavor. Our catering services are designed
+                    to bring joy to your celebrations with food that your guests
+                    will truly enjoy.
+                  </p>
+
+                  <a routerLink="/reservation" class="btn btn-white"
+                    >Book Reservation <i class="ri-arrow-right-long-line"></i
+                  ></a>
+                </div>
+              </li> -->
+
+              <li class="splide__slide">
+                <div class="slide-image">
+                  <img src="assets/images/slider.jpg" alt="" />
+                </div>
+                <div class="text-slider">
+                  <style></style>
+                  <div
+                    class="h-100 d-flex flex-column justify-content-center text-start"
+                  >
+                    <ul class="list-text">
+                      <li>
+                        <h4 class="sub-title-slide" style="color: #ff782c">
+                          Complete Pet Care
+                        </h4>
+                      </li>
+                      <li>
+                        <h2 class="title-slide" style="color: #000000">
+                          Everything For  <br> Your Pets, <br> All in One  Place.
+                        </h2>
+                      </li>
+                      <li>
+                        <p class="description-slide" style="color: #000000"></p>
+                      </li>
+                      <li>
+                        <div class="text-sale" style="color: #000000">
+                          <!-- Original Price $89.99 <br><span> $49.99</span> -->
+                        </div>
+                      </li>
+                      <li>
+                        <a
+                          class="link-base link-left"
+                          routerLink="/shop/categories"
+                          title="Shop Now"
+                        >
+                          Shop Now
+                          <i class="leofar leofa-arrow-right"></i>
+                        </a>
+
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </li>
+              <!-- <li class="splide__slide">
+                <img src="assets/images/slider1.webp" alt="" />
+
+                <div class="slider-content">
+                  <h2>Enjoy 5-Star Catering To Your Special Moments</h2>
+                  <p>
+                    With delightful taste, beautiful presentation, and heartfelt
+                    service—making every celebration truly unforgettable.
+                  </p>
+                  <a routerLink="/reservation" class="btn btn-white"
+                    >Book Reservation <i class="ri-arrow-right-long-line"></i
+                  ></a>
+                </div>
+              </li>
+
+              <li class="splide__slide">
+                <img src="assets/images/slider1.webp" alt="" />
+                <div class="slider-content">
+                  <h2>Trusted Catering for Every Special Occasion</h2>
+                  <p>
+                    Fresh ingredients, hygienic preparation, and exceptional
+                    taste — we provide healthy catering solutions crafted with
+                    quality, care, and cleanliness for every occasion.
+                  </p>
+
+                  <a routerLink="/reservation" class="btn btn-white"
+                    >Book Reservation<i class="ri-arrow-right-long-line"></i
+                  ></a>
+                </div>
+              </li> -->
+            </ul>
+          </div>
+        </section>
+      </div>
+      <div class="col-xl-4 col-12">
+        <div class="banner-slide">
+          <!-- banner top -->
+          <div class="banner-image banner-up">
+            <div class="banner-grid-content">
+              <img
+                src="../../../assets/images/accessories.jpg"
+                alt=""
+                loading="lazy"
+              />
+              <div
+                class="banner-grid-style-1 d-flex flex-column justify-content-center text-start"
+              >
+                <h3 style="color: #000000" class="mb-2">Pet Accessories</h3>
+                <p>Collars, leashes, bowls & more</p>
+
+                <a class="link-base link-left"  routerLink="/shop/categories" [queryParams]="{ id: accessoriesCategory?.categoryId }" title="  Shop Accessories">
+                  Shop Accessories
+                  <i class="leofar leofa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          <!-- banner down -->
+          <div class="banner-image banner-down">
+            <div class="banner-grid-content">
+              <img
+                src="../../../assets/images/cat-and-foods.jpg"
+                alt=""
+                loading="lazy"
+              />
+              <div
+                class="banner-grid-style-1 d-flex flex-column justify-content-center text-start"
+              >
+                <h3 style="color: #ffffff"  class="mb-2">
+                 Healthy Food <br> For Happy Cats
+                </h3>
+                <p class="text-white">Nutrition food for cats</p>
+                <a class="link-base link-left"  routerLink="/shop/categories" [queryParams]="{ id: catFoodCategory?.categoryId }" title=" Shop Cat Foods">
+                  Shop Cat Foods
+                  <i class="leofar leofa-arrow-right"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

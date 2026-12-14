@@ -1,0 +1,66 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+
+import { stockModel } from './stock.models';
+import { Endpoint } from './stock-Urls';
+import { environment } from '../../../../../environments/environment';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class StockService {
+  private apiBaseUrlForProduct = environment.apiBaseUrlForProduct;
+  private baseurl = environment.apiBaseUrl;
+
+  stockModel: stockModel = new stockModel();
+
+  constructor(private http: HttpClient) {}
+
+
+  getCurrentStock(filter?: stockModel): Observable<any> {
+    let params = new HttpParams();
+
+    if (filter?.branchId)
+      params = params.set('branchId', filter.branchId.toString());
+    if (filter?.fiscalYearId)
+      params = params.set('fiscalYearId', filter.fiscalYearId.toString());
+    if (filter?.productId)
+      params = params.set('productId', filter.productId.toString());
+    if (filter?.productVariantId)
+      params = params.set(
+        'productVariantId',
+        filter.productVariantId.toString(),
+      );
+    if (filter?.productBatchId)
+      params = params.set('productBatchId', filter.productBatchId.toString());
+
+    return this.http.get(
+      `${this.apiBaseUrlForProduct}${Endpoint.getCurrentStock}`,
+      { params },
+    );
+  }
+
+
+  getBranchList() {
+    return this.http.get(`${this.baseurl}${Endpoint.branchList}`);
+  }
+
+  getFiscalYearList() {
+    return this.http.get(`${this.baseurl}${Endpoint.getall}`);
+  }
+
+  getProductsList() {
+    return this.http.get(`${this.apiBaseUrlForProduct}${Endpoint.products}`);
+  }
+
+  getProductVariant() {
+    return this.http.get(
+      `${this.apiBaseUrlForProduct}${Endpoint.productVariantList}`,
+    );
+  }
+
+  getProductBatchList() {
+    return this.http.get(`${this.apiBaseUrlForProduct}${Endpoint.getProductBatchList}`);
+  }
+}

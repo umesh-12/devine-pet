@@ -1,0 +1,545 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Branch List Section -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Promotion List</h3>
+          <div class="card-header-right d-flex align-items-center gap-3">
+            <input
+              type="text"
+              class="search-input form-control"
+              style="width: 250px"
+              placeholder="Search ..."
+              [(ngModel)]="searchTerm"
+              (input)="filterPromotion()"
+            />
+            <button class="btn btn-primary btn-sm" (click)="openPopup()">
+              Add Promotion List
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-68">
+                  <table class="table" style="width: 100%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 70px">S.N.</th>
+                        <th>Promotion Name</th>
+                        <th>Promotion Title</th>
+                        <th>Branch</th>
+                        <th>Discount Type</th>
+                        <th>Discount Value</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Priority</th>
+                        <th>On Home</th>
+                        <th>On Product</th>
+                        <th>Banner Image</th>
+                        <th>Status</th>
+                        <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let item of paginatedItems; let i = index"
+                        class="text-center"
+                      >
+                        <td class="text-center">
+                          {{ (currentPage - 1) * pageSize + i + 1 }}
+                        </td>
+                        <td>
+                          <strong>{{ item.promotionName }}</strong>
+                        </td>
+                        <td>{{ item.promotionTitle }}</td>
+                        <td>{{ item.branchName || "N/A" }}</td>
+                        <td>{{ item.discountType }}</td>
+                        <td>
+                          {{
+                            item.discountType === "PERCENT"
+                              ? item.discountValue + "%"
+                              : "Rs. " + (item.discountValue | number: "1.2-2")
+                          }}
+                        </td>
+                        <td>{{ item.startDate | date: "yyyy-MM-dd" }}</td>
+                        <td>{{ item.endDate | date: "yyyy-MM-dd" }}</td>
+                        <td>{{ item.priority }}</td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.displayOnHome
+                                ? 'text-success'
+                                : 'text-danger'
+                            "
+                          >
+                            {{ item.displayOnHome ? "Yes" : "No" }}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.displayOnProduct
+                                ? 'text-success'
+                                : 'text-danger'
+                            "
+                          >
+                            {{ item.displayOnProduct ? "Yes" : "No" }}
+                          </span>
+                        </td>
+                        <td>
+                          <img
+                            *ngIf="getBannerUrl(item.bannerImage)"
+                            [src]="getBannerUrl(item.bannerImage)"
+                            alt="Banner"
+                            style="
+                              width: 80px;
+                              height: 70px;
+                              object-fit: content;
+                            "
+                            (error)="$any($event.target).style.display = 'none'"
+                          />
+                          <span
+                            *ngIf="!getBannerUrl(item.bannerImage)"
+                            class="text-muted"
+                            >No image</span
+                          >
+                        </td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.isActive ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isActive ? "Active" : "Inactive" }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openPopup(item.promotionId)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deletePromotion(item.promotionId)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredPromotionList.length === 0">
+                        <td colspan="13" class="text-center text-muted py-3">
+                          No promotions found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredPromotionList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                    {{
+                      mathMin(
+                        currentPage * pageSize,
+                        filteredPromotionList.length
+                      )
+                    }}
+                    of {{ filteredPromotionList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage - 1)"
+                          aria-label="Previous"
+                        >
+                          <span aria-hidden="true">&laquo;</span>
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumbers"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="setPage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage + 1)"
+                          aria-label="Next"
+                        >
+                          <span aria-hidden="true">&raquo;</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-lg-40 h-lg-100" *ngIf="showPopup" style="overflow: scroll;">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Promotion List</h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body" >
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <!-- <div class="card-header">
+          <h5 class="mb-0">
+            {{ selectedBranchId ? "Update Branch" : "Add Branch" }}
+          </h5>
+        </div> -->
+
+        <div class="card-body py-0">
+          <form #addPromotionForm="ngForm">
+            <div class="row">
+              <!-- Promotion Name -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Promotion Name *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.addPromotionModel.promotionName"
+                  name="promotionName"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Promotion Title -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Promotion Title *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.addPromotionModel.promotionTitle"
+                  name="promotionTitle"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Branch (Select2) -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Branch</label>
+                <select
+                  data-placeholder="--Select--"
+                  name="branchId"
+                  id="branchId"
+                  class="form-control w-100"
+                >
+                  <option></option>
+                  <option *ngFor="let b of branchList" [value]="b.branchId">
+                    {{ b.branchName }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Discount Type (Select2) -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Discount Type *</label>
+                <select
+                  data-placeholder="--Select--"
+                  name="discountType"
+                  id="discountType"
+                  class="form-control w-100"
+                >
+                  <option></option>
+                  <option value="PERCENT">Percentage</option>
+                  <option value="AMOUNT">Fixed Amount</option>
+                </select>
+              </div>
+
+              <!-- Discount Value -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Discount Value *</label>
+                <input
+                  type="number"
+                  [(ngModel)]="service.addPromotionModel.discountValue"
+                  name="discountValue"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Priority -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Priority</label>
+                <input
+                  type="number"
+                  [(ngModel)]="service.addPromotionModel.priority"
+                  name="priority"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Start Date -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Start Date *</label>
+                <input
+                  type="date"
+                  [(ngModel)]="service.addPromotionModel.startDate"
+                  name="startDate"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- End Date -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">End Date *</label>
+                <input
+                  type="date"
+                  [(ngModel)]="service.addPromotionModel.endDate"
+                  name="endDate"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Banner Image -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Banner Image</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  (change)="onBannerSelected($event)"
+                  name="bannerImage"
+                  class="form-control"
+                />
+
+                <!-- Existing / selected banner preview -->
+                <div
+                  class="mt-2 d-flex align-items-center gap-2"
+                  *ngIf="getBannerUrl(service.addPromotionModel.bannerImage)"
+                >
+                  <img
+                    [src]="getBannerUrl(service.addPromotionModel.bannerImage)"
+                    alt="Banner"
+                    style="
+                      width: 120px;
+                      height: 80px;
+                      object-fit: cover;
+                      border-radius: 4px;
+                    "
+                  />
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    (click)="removeBanner()"
+                  >
+                    Remove
+                  </button>
+                </div>
+              </div>
+
+              <!-- Status (Select2) -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Status</label>
+                <select
+                  id="isActive"
+                  name="isActive"
+                  class="form-control w-100"
+                >
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+              </div>
+
+              <!-- Description -->
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Description</label>
+                <textarea
+                  rows="3"
+                  [(ngModel)]="service.addPromotionModel.description"
+                  name="description"
+                  class="form-control"
+                ></textarea>
+              </div>
+
+              <!-- Display On Home (Checkbox) -->
+              <div class="col-md-6 mb-3 d-flex align-items-center">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="service.addPromotionModel.displayOnHome"
+                    name="displayOnHome"
+                    class="form-check-input"
+                    id="displayOnHomeCheck"
+                  />
+                  <label class="form-check-label" for="displayOnHomeCheck">
+                    Display On Home
+                  </label>
+                </div>
+              </div>
+
+              <!-- Display On Product (Checkbox) -->
+              <div class="col-md-6 mb-3 d-flex align-items-center">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="service.addPromotionModel.displayOnProduct"
+                    name="displayOnProduct"
+                    class="form-check-input"
+                    id="displayOnProductCheck"
+                  />
+                  <label class="form-check-label" for="displayOnProductCheck">
+                    Display On Product
+                  </label>
+                </div>
+              </div>
+
+              <!-- Product (Select2) -->
+              <div class="col-md-5 mb-3">
+                <label class="form-label required">Product *</label>
+                <select
+                  data-placeholder="--Select--"
+                  name="productId"
+                  id="productId"
+                  class="form-control w-100"
+                >
+                  <option></option>
+                  <option *ngFor="let p of productList" [value]="p.productId">
+                    {{ p.productName }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Product Variant (Select2) -->
+              <div class="col-md-5 mb-3">
+                <label class="form-label">Product Variant</label>
+                <select
+                  data-placeholder="--Select--"
+                  name="productVariantId"
+                  id="productVariantId"
+                  class="form-control w-100"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let v of variantList"
+                    [value]="v.productVariantId"
+                  >
+                    {{ v.color }}{{ v.size ? " - " + v.size : ""
+                    }}{{ v.sku ? " (" + v.sku + ")" : "" }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="col-md-2 mb-3 d-flex align-items-end">
+                <button
+                  type="button"
+                  class="btn btn-secondary w-100"
+                  (click)="addProduct()"
+                >
+                  Add
+                </button>
+              </div>
+
+              <!-- Added products list -->
+              <div
+                class="col-md-12 mb-3"
+                *ngIf="service.addPromotionModel.products.length > 0"
+              >
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th style="width: 70px">S.N.</th>
+                      <th>Product Id</th>
+                      <th>Variant Id</th>
+                      <th style="width: 100px" class="text-end">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      *ngFor="
+                        let p of service.addPromotionModel.products;
+                        let i = index
+                      "
+                    >
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ p.productId }}</td>
+                      <td>{{ p.productVariantId || "N/A" }}</td>
+                      <td class="text-end">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-danger"
+                          (click)="removeProduct(i)"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="flex-wrap gap-2 d-flex mt-4">
+              <button
+                type="button"
+                class="btn btn-primary w-48"
+                (click)="savePromotion()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                {{ selectedPromotionId ? updateData : saveData }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-danger w-48"
+                (click)="reset()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

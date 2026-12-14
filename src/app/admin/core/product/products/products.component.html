@@ -1,0 +1,901 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Table / List Section -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <!-- Header & Search -->
+
+        <div class="btn-wrap-custom mb-4">
+          <button class="btn btn-primary btn-sm" (click)="openPopup()">
+            Add Product
+          </button>
+        </div>
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Products List</h3>
+
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 280px"
+            placeholder="Search code, name, category, brand..."
+            [value]="searchTerm"
+            (input)="onSearch($event)"
+          />
+        </div>
+
+        <!-- Table -->
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-54">
+                  <table class="table" style="width: 200%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 60px" class="text-center">S.N.</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Product Code</th>
+                        <th>Bar Code</th>
+                        <th>Short Name</th>
+                        <th>Company Name</th>
+                        <th>Product Type</th>
+                        <th>Brand</th>
+                        <th>Unit</th>
+                        <th>Pet Type</th>
+                        <th>Status</th>
+                        <th>Batch Wise</th>
+                        <th>Imported</th>
+                        <th>Price Locked</th>
+                        <th>Image</th>
+                        <th style="width: 350px">Description</th>
+                        <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedProducts; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * productsPerPage + i + 1 }}
+                        </td>
+                        <td>
+                          <strong>{{ item.productName || "N/A" }}</strong>
+                        </td>
+                        <td>{{ item.categoryName || "-" }}</td>
+                        <td>
+                          {{ item.productCode }}
+                        </td>
+                        <td>
+                          {{ item.barcode }}
+                        </td>
+                        <td>
+                          {{ item.shortName }}
+                        </td>
+
+                        <td>
+                          <strong>{{ item.companyName || "N/A" }}</strong>
+                        </td>
+                        <td>
+                          <strong>{{ item.productTypeName || "N/A" }}</strong>
+                        </td>
+
+                        <td>{{ item.brandName || "-" }}</td>
+                        <td>{{ item.unitName }}</td>
+                        <td>{{ item.petTypeName }}</td>
+                        <td>
+                          <span
+                            [class]="
+                              item.isActive ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isActive ? "show" : "hide" }}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.isBatchWise ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isBatchWise ? "Yes" : "No" }}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            [class]="
+                              item.isImported ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isImported ? "Yes" : "No" }}
+                          </span>
+                        </td>
+                        <td>
+                          <span
+                            [class]="
+                              item.isPriceLocked
+                                ? 'text-success'
+                                : 'text-danger'
+                            "
+                          >
+                            {{ item.isPriceLocked ? "Yes" : "No" }}
+                          </span>
+                        </td>
+                        <td>
+                          <img
+                            [src]="
+                              apiBaseUrlForProduct + '/' + item.productImage
+                            "
+                            alt="product"
+                            style="
+                              width: 45px;
+                              height: 45px;
+                              object-fit: cover;
+                              border-radius: 4px;
+                            "
+                          />
+                        </td>
+
+                        <td [innerHTML]="item.description"></td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openPopup(item.id || item.productId)"
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              *ngIf="
+                                item.productTypeName?.toLowerCase() ===
+                                'accessories'
+                              "
+                              (click)="openVariantPopup()"
+                              class="btn btn-sm btn-primary me-2"
+                              style="width: 160px"
+                            >
+                            View  Product Variant
+                            </button>
+
+                            <!-- <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deleteProduct(item.id || item.productId)"
+                            >
+                              Delete
+                            </button> -->
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredProducts.length === 0">
+                        <td colspan="9" class="text-center text-muted py-3">
+                          No products found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredProducts.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * productsPerPage + 1 }} to
+                    {{
+                      currentPage * productsPerPage > filteredProducts.length
+                        ? filteredProducts.length
+                        : currentPage * productsPerPage
+                    }}
+                    of {{ filteredProducts.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage - 1)"
+                        >
+                          &laquo;
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        *ngFor="let page of getPagesArray()"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="changePage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage + 1)"
+                        >
+                          &raquo;
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Modal -->
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-lg-60" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">
+      {{ selectedProductId ? "Update Product " : "Save Product" }}
+    </h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #productForm="ngForm">
+            <div class="row">
+              <!-- Product Name -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Product Name </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productsModel.ProductName"
+                  name="ProductName"
+                  placeholder="e.g. Pedigree Adult Dog Food"
+                />
+              </div>
+
+              <!-- Category (Select2) -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Category </label>
+                <select
+                  id="product-category"
+                  name="CategoryId"
+                  class="form-control select2"
+                  data-placeholder="--Select Category--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let cat of categoryList"
+                    [value]="cat.categoryId || cat.id"
+                  >
+                    {{ cat.categoryName || cat.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Product Code -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Product Code</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productsModel.ProductCode"
+                  name="ProductCode"
+                />
+              </div>
+
+              <!-- Barcode -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Barcode</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productsModel.Barcode"
+                  name="Barcode"
+                />
+              </div>
+
+              <!-- Short Name -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Short Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productsModel.ShortName"
+                  name="ShortName"
+                />
+              </div>
+
+              <!-- Company (Select2) -->
+              <!-- <div class="col-md-4 mb-3">
+                <label class="form-label">Company</label>
+                <select
+                  id="company-id"
+                  name="CompanyId"
+                  class="form-control select2"
+                  data-placeholder="--Select Company--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let c of companyList"
+                    [value]="c.companyId || c.id"
+                  >
+                    {{ c.companyName || c.name }}
+                  </option>
+                </select>
+              </div> -->
+
+              <!-- Product Type (Select2) -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Product Type</label>
+                <select
+                  id="product-type"
+                  name="ProductTypeId"
+                  class="form-control select2"
+                  data-placeholder="--Select Product Type--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let pt of productTypeList"
+                    [value]="pt.productTypeId || pt.id"
+                  >
+                    {{ pt.productTypeName || pt.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Brand (Select2) -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Brand</label>
+                <select
+                  id="brand-id"
+                  name="BrandId"
+                  class="form-control select2"
+                  data-placeholder="--Select Brand--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let b of brandList"
+                    [value]="b.brandId || b.id"
+                  >
+                    {{ b.brandName || b.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Unit (Select2) -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Unit</label>
+                <select
+                  id="unit-id"
+                  name="UnitId"
+                  class="form-control select2"
+                  data-placeholder="--Select Unit--"
+                >
+                  <option></option>
+                  <option *ngFor="let u of unitList" [value]="u.unitId || u.id">
+                    {{ u.unitName || u.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Pet Type (Select2) -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Pet Type</label>
+                <select
+                  id="pet-type"
+                  name="PetTypeId"
+                  class="form-control select2"
+                  data-placeholder="--Select Pet Type--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let pet of petTypeList"
+                    [value]="pet.petTypeId || pet.id"
+                  >
+                    {{ pet.petTypeName || pet.name }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Status / IsActive (Select2) -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Status </label>
+                <select
+                  id="IsActive"
+                  name="IsActive"
+                  class="form-control select2"
+                  data-placeholder="--Select Status--"
+                >
+                  <option></option>
+                  <option value="true">Show</option>
+                  <option value="false">Hide</option>
+                </select>
+              </div>
+
+              <!-- Boolean Flags (Checkboxes) -->
+              <div class="col-md-12 mb-3 d-flex align-items-center gap-4">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="IsBatchWise"
+                    [(ngModel)]="service.productsModel.IsBatchWise"
+                    name="IsBatchWise"
+                  />
+                  <label class="form-check-label" for="IsBatchWise"
+                    >Allow Batch</label
+                  >
+                </div>
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="IsImported"
+                    [(ngModel)]="service.productsModel.IsImported"
+                    name="IsImported"
+                  />
+                  <label class="form-check-label" for="IsImported"
+                    >Imported</label
+                  >
+                </div>
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    id="IsPriceLocked"
+                    [(ngModel)]="service.productsModel.IsPriceLocked"
+                    name="IsPriceLocked"
+                  />
+                  <label class="form-check-label" for="IsPriceLocked"
+                    >Price Locked</label
+                  >
+                </div>
+              </div>
+
+              <!-- Product Image Input & Preview -->
+              <div class="col-md-8 mb-3">
+                <label class="form-label">Product Image</label>
+                <input
+                  type="file"
+                  class="form-control"
+                  (change)="onFileSelected($event)"
+                  accept="image/*"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3" *ngIf="imagePreview">
+                <label class="form-label d-block">Image Preview</label>
+                <img
+                  [src]="imagePreview"
+                  alt="Preview"
+                  style="
+                    max-height: 90px;
+                    border-radius: 6px;
+                    border: 1px solid #ddd;
+                    padding: 3px;
+                  "
+                />
+              </div>
+
+              <!-- Description (CKEditor 5) -->
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Description </label>
+                <ckeditor
+                  [editor]="Editor"
+                  [config]="config"
+                  [(ngModel)]="service.productsModel.Description"
+                  name="Description"
+                ></ckeditor>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="saveProduct()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                {{ selectedProductId ? "Update Product" : "Save Product" }}
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="reset()">
+                Reset
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<!-- For Accessories Popup Modal -->
+<div
+  class="popup-overlay"
+  (click)="closeAccessoryPopup()"
+  *ngIf="showAccessoryPopup"
+></div>
+<div class="popup-container w-lg-60" *ngIf="showAccessoryPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">
+      {{ selectedProductId ? "Update " : "Save Product Variant" }}
+    </h3>
+    <span class="close-btn" (click)="closeAccessoryPopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #productForm="ngForm">
+            <div class="row">
+              <!-- Product Name -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Size </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.size"
+                  name="size"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">color </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.color"
+                  name="color"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">SKU </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.sku"
+                  name="color"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Barcode </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.barcode"
+                  name="barcode"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">purchasePriceNPR </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.purchasePriceNPR"
+                  name="purchasePriceNPR"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Sales Price </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.salesPrice"
+                  name="salesPrice"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">MRP </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.mrp"
+                  name="mrp"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Status </label>
+                <select
+                  id="IsVariantActive"
+                  name="IsVariantActive"
+                  class="form-control select2"
+                  data-placeholder="--Select Status--"
+                >
+                  <option></option>
+                  <option value="true">Show</option>
+                  <option value="false">Hide</option>
+                </select>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">ProductCode </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.productCode"
+                  name="productCode"
+                />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="saveProductVariant()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                <!-- {{ selectedProductId ? "Update Product" : "Save Product" }} -->
+                save Product Variant
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="resetProductVariant()">
+                Reset Product Variant
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<!-- For Product Variant Popup Modal -->
+<div
+  class="popup-overlay"
+  (click)="closeVariantPopup()"
+  *ngIf="showVariantPopup"
+></div>
+<div class="popup-container w-lg-80" *ngIf="showVariantPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">
+      {{ selectedProductVariantId ? "Update Product Variant " : "Save  Product Variant" }}
+    </h3>
+    <span class="close-btn" (click)="closeVariantPopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-54">
+                  <table class="table">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 60px" class="text-center">S.N.</th>
+                        <th>Product Name</th>
+                        <th>Product Code</th>
+                        <th>Bar Code</th>
+                        <th>color</th>
+                        <th>MRP</th>
+                        <th>purchase Price (NPR)</th>
+                        <th>Sales Price</th>
+                        <th>Size</th>
+                        <th>SKU</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let item of productVariantList; let i = index"
+                      >
+                        <td class="text-center">
+                          {{ i + 1 }}
+                        </td>
+                        <td>
+                          <strong>{{ item.productName || "N/A" }}</strong>
+                        </td>
+                        <td class="text-center">
+                          {{ item.productCode }}
+                        </td>
+                        <td class="text-center">{{ item.barcode }}</td>
+                        <td class="text-center">
+                          {{ item.color }}
+                        </td>
+                        <td class="text-center">
+                          {{ item.mrp }}
+                        </td>
+
+                        <td class="text-center">{{ item.purchasePriceNPR }}</td>
+                        <td class="text-center">{{ item.salesPrice }}</td>
+                        <td class="text-center">{{ item.size }}</td>
+                        <td class="text-center">{{ item.sku }}</td>
+                        <td class="text-center" [class]="item.isActive ? 'text-success': 'text-danger' " >{{ item.isActive ? 'Show': 'Hide'  }}</td>
+
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openUpdateVariantPopup(item.productVariantId)"
+                            >
+                              Edit
+                            </button>
+
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<div
+  class="popup-overlay"
+  (click)="closeUpdateVariantPopup()"
+  *ngIf="showUpdateVariantPopup"
+></div>
+<div class="popup-container w-lg-60" *ngIf="showUpdateVariantPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Update Product Variant</h3>
+    <span class="close-btn" (click)="closeUpdateVariantPopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #productForm="ngForm">
+            <div class="row">
+              <!-- Product Name -->
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Size </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.size"
+                  name="size"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">color </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.color"
+                  name="color"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">SKU </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.sku"
+                  name="color"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Barcode </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.barcode"
+                  name="barcode"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">purchasePriceNPR </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.purchasePriceNPR"
+                  name="purchasePriceNPR"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Sales Price </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.salesPrice"
+                  name="salesPrice"
+                />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">MRP </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.mrp"
+                  name="mrp"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Status </label>
+                <select
+                  id="IsVariantPoductActive"
+                  name="IsVariantPoductActive"
+                  class="form-control select2"
+                  data-placeholder="--Select Status--"
+                >
+                  <option></option>
+                  <option value="true">Show</option>
+                  <option value="false">Hide</option>
+                </select>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">ProductCode </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="service.productVariantModel.productCode"
+                  name="productCode"
+                />
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="updateProductVariant()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                <!-- {{ selectedProductId ? "Update Product" : "Save Product" }} -->
+                Update Product Variant
+              </button>
+
+              <button type="button" class="btn btn-secondary" (click)="resetProductVariant()">
+                Reset Product Variant
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

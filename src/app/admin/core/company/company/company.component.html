@@ -1,0 +1,330 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Company List Section -->
+    <div class="col-lg-7 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Company List</h3>
+          <div class="search-box">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search companies..."
+              [(ngModel)]="searchTerm"
+              (input)="filterCompanies()"
+            />
+          </div>
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div style="max-height: 600px; overflow-y: auto">
+              <!-- Paginated Company List -->
+              <div
+                class="col-md-12"
+                *ngFor="let item of paginatedItems; let i = index"
+              >
+                <div class="product-card-outer mb-3">
+                  <div class="product-card-1 pro-admin p-3 border rounded">
+                    <div class="d-flex align-items-start gap-3">
+                      <img
+                        [src]="baseurl + '/' + item.logoUrl"
+                        class="product-image rounded"
+                        style="width: 80px; height: 80px; object-fit: contain"
+                        alt="Company Logo"
+                      />
+                      <div
+                        class="product-content mt-0 d-flex justify-content-between w-100"
+                      >
+                        <div class="product-content-left">
+                          <h2 class="badge bg-secondary m-0 mb-2 py-2">
+                            Code: {{ item.companyCode }}
+                          </h2>
+                          <h5 class="mb-1 fw-bold">{{ item.companyName }}</h5>
+                          <p class="mb-1 text-muted">
+                            Owner:
+                            <span>{{ item.ownerName || "N/A" }}</span>
+                          </p>
+                          <p class="mb-1 text-muted">
+                            Email: <span>{{ item.email }}</span>
+                          </p>
+                          <p class="mb-1 text-muted">
+                            Phone:
+                            <span>{{ item.phone }}</span>
+                          </p>
+                        </div>
+
+                        <div
+                          class="d-flex flex-column justify-content-between align-items-end"
+                        >
+                          <span
+                            style="font-size: 14px"
+                            [class]="
+                              item.isActive
+                                ? 'text-success fw-bold'
+                                : 'text-danger fw-bold'
+                            "
+                          >
+                            {{ item.isActive ? "Active" : "Inactive" }}
+                          </span>
+                          <div class="mt-2">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="getCompanyId(item.companyId)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deleteCompany(item.companyId)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- No Result Message -->
+              <div
+                *ngIf="paginatedItems.length === 0 && !isLoading"
+                class="text-center text-muted py-4"
+              >
+                <p class="mb-0">No companies found.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination UI -->
+          <div
+            class="d-flex justify-content-between align-items-center px-3 pt-3 border-top flex-wrap gap-2"
+            *ngIf="filteredCompanyList.length > 0"
+          >
+            <!-- Left: Showing X - Y of Z -->
+            <small class="text-muted">
+              Showing
+              {{ (currentPage - 1) * pageSize + 1 }}
+              –
+              {{ mathMin(currentPage * pageSize, filteredCompanyList.length) }}
+              of {{ filteredCompanyList.length }} companies
+            </small>
+
+            <!-- Right: Page Buttons -->
+            <nav>
+              <ul class="pagination pagination-sm mb-0">
+                <!-- Prev Button -->
+                <li class="page-item" [class.disabled]="currentPage === 1">
+                  <button class="page-link" (click)="setPage(currentPage - 1)">
+                    &laquo;
+                  </button>
+                </li>
+
+                <!-- Page Number Buttons -->
+                <li
+                  class="page-item"
+                  *ngFor="let page of pageNumbers"
+                  [class.active]="currentPage === page"
+                >
+                  <button class="page-link" (click)="setPage(page)">
+                    {{ page }}
+                  </button>
+                </li>
+
+                <!-- Next Button -->
+                <li
+                  class="page-item"
+                  [class.disabled]="currentPage === totalPages"
+                >
+                  <button class="page-link" (click)="setPage(currentPage + 1)">
+                    &raquo;
+                  </button>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Company Form Section -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm pt-0">
+        <div class="card-header">
+          <h5 class="mb-0">
+            {{ selectedCompanyId ? "Update Company" : "Add Company" }}
+          </h5>
+        </div>
+
+        <div class="card-body">
+          <form #companyForm="ngForm">
+            <!-- Company Name -->
+            <div class="mb-3">
+              <label class="form-label required">Company Name *</label>
+              <input
+                type="text"
+                [(ngModel)]="service.companyModel.CompanyName"
+                name="CompanyName"
+                class="form-control"
+              />
+            </div>
+
+            <!-- Company Code -->
+            <div class="mb-3">
+              <label class="form-label required">Company Code *</label>
+              <input
+                type="text"
+                [(ngModel)]="service.companyModel.CompanyCode"
+                name="CompanyCode"
+                class="form-control"
+              />
+            </div>
+
+            <!-- Owner Name -->
+            <div class="mb-3">
+              <label class="form-label">Owner Name</label>
+              <input
+                type="text"
+                [(ngModel)]="service.companyModel.OwnerName"
+                name="OwnerName"
+                class="form-control"
+              />
+            </div>
+
+            <!-- Email & Phone Row -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Email *</label>
+                <input
+                  type="email"
+                  [(ngModel)]="service.companyModel.Email"
+                  name="Email"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Phone *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.companyModel.Phone"
+                  name="Phone"
+                  class="form-control"
+                />
+              </div>
+            </div>
+
+            <!-- Tax Type & Registration No -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Tax Type</label>
+                <select class="form-select" id="taxType">
+                  <option value="0">-- Select Tax Type --</option>
+                  <option value="1">VAT</option>
+                  <option value="2">PAN</option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Registration No</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.companyModel.RegistrationNo"
+                  name="RegistrationNo"
+                  class="form-control"
+                />
+              </div>
+            </div>
+
+            <!-- Address & Website -->
+            <div class="mb-3">
+              <label class="form-label">Address</label>
+              <input
+                type="text"
+                [(ngModel)]="service.companyModel.Address"
+                name="Address"
+                class="form-control"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Website</label>
+              <input
+                type="text"
+                [(ngModel)]="service.companyModel.Website"
+                name="Website"
+                class="form-control"
+              />
+            </div>
+
+            <!-- Status (Select2 Dropdown) -->
+
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+
+              <select
+                data-placeholder="--Select--"
+                name="IsActive"
+                id="IsActive"
+                class="form-control"
+              >
+                <option>Select</option>
+
+                <option value="true">Show</option>
+                <option value="false">Hide</option>
+              </select>
+            </div>
+
+            <!--
+             Upload & Preview -->
+            <div class="mb-3">
+              <label class="form-label">Company Logo</label>
+              <input
+                type="file"
+                class="form-control"
+                (change)="onFileSelected($event)"
+              />
+              <div class="mt-2" *ngIf="imagePreview">
+                <img
+                  [src]="imagePreview"
+                  alt="Logo Preview"
+                  class="img-thumbnail"
+                  style="max-height: 120px; object-fit: contain;"
+                />
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="flex-wrap gap-2 d-flex mt-4">
+              <button
+                type="button"
+                class="btn btn-primary flex-grow-1"
+                (click)="saveCompany()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                {{ selectedCompanyId ? updateData : saveData }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-danger"
+                (click)="reset()"
+                *ngIf="selectedCompanyId"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

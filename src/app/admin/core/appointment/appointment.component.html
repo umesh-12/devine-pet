@@ -1,0 +1,229 @@
+<div class="body-layout admin">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-12 mb-4">
+        <div class="card shadow-sm">
+          <!-- Header & Search -->
+
+          <div
+            class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+          >
+            <h3 class="mb-0">Appointment List</h3>
+
+            <input
+              type="text"
+              class="search-input form-control"
+              style="width: 280px"
+              placeholder="Search code, name, category, brand..."
+              [value]="searchTerm"
+              (input)="onSearch($event)"
+            />
+          </div>
+          <div class="card-body">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-70">
+                  <table class="table" style="width: 150%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 90px">S.N.</th>
+                        <th>owner Name</th>
+                        <th>Phone Number</th>
+                        <th>Address</th>
+                        <th>Pet Name</th>
+                        <th>Pet Type</th>
+                        <th>Breed</th>
+                        <th>Gender</th>
+                        <th>Age</th>
+                        <th>Appointment Date</th>
+                        <th>Appointment Time</th>
+                        <th>ReasonForVisit</th>
+                        <th>Remarks</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- डेटा भएको बेला Row देखाउने -->
+                      <ng-container
+                        *ngIf="!isLoading && appointmentList.length > 0"
+                      >
+                        <tr
+                          *ngFor="
+                            let item of paginatedAppointment;
+                            let i = index
+                          "
+                        >
+                          <td class="text-center">
+                            {{ (currentPage - 1) * appointmentPerPage + i + 1 }}
+                          </td>
+                          <td>{{ item.ownerName }}</td>
+                          <td>{{ item.phoneNumber }}</td>
+                          <td>{{ item.address }}</td>
+                          <td>{{ item.petName }}</td>
+                          <td>{{ item.petType }}</td>
+                          <td>{{ item.breed }}</td>
+                          <td>{{ item.gender }}</td>
+                          <td>{{ item.age }}</td>
+                          <td>
+                            {{ item.appointmentDate | date: "yyyy-MM-dd" }}
+                          </td>
+                          <td>{{ item.appointmentTime }}</td>
+                          <td>{{ item.reasonForVisit }}</td>
+                          <td>{{ item.remarks }}</td>
+                          <td>
+                            <span
+                              class="badge"
+                              [class]="
+                                item.statusName ? 'text-success' : 'text-muted'
+                              "
+                            >
+                              {{ item.statusName }}</span
+                            >
+                          </td>
+                          <td>
+                            <div class="d-flex gap-2 justify-content-end">
+                              <button
+                                class="btn btn-sm btn-primary me-2"
+                                (click)="
+                                  openAppointmentPopup(item.appointmentId)
+                                "
+                              >
+                                Edit
+                              </button>
+                              <button
+                                class="btn btn-sm btn-danger"
+                                (click)="canceAppointment(item)"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </ng-container>
+
+                      <tr *ngIf="!isLoading && appointmentList.length === 0">
+                        <td colspan="14" class="text-center py-4">
+                          <strong>No Appointment List found.</strong>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filterAppointmentList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * appointmentPerPage + 1 }} to
+                    {{
+                      currentPage * appointmentPerPage >
+                      filterAppointmentList.length
+                        ? filterAppointmentList.length
+                        : currentPage * appointmentPerPage
+                    }}
+                    of {{ filterAppointmentList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage - 1)"
+                        >
+                          &laquo;
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        *ngFor="let page of getPagesArray()"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="changePage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage + 1)"
+                        >
+                          &raquo;
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="popup-overlay"
+  (click)="closeAppointmentPopup()"
+  *ngIf="showAppointmentPopup"
+></div>
+<div class="popup-container w-lg-60" *ngIf="showAppointmentPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Update Appointment</h3>
+    <span class="close-btn" (click)="closeAppointmentPopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #productForm="ngForm">
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Appointment Status </label>
+                <select
+                  id="status"
+                  name="status"
+                  class="form-control select2"
+                  data-placeholder="--Select Appointment Status--"
+                >
+                  <option></option>
+                  <option value="1">Pending</option>
+                  <option value="2">Confirmed</option>
+                  <option value="3">Completed</option>
+                  <option value="4">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="updateAppointment(appointmentData.appointmentId)"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                <!-- {{ selectedProductId ? "Update Product" : "Save Product" }} -->
+                Update Appointment
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

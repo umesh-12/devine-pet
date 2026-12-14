@@ -1,0 +1,200 @@
+<div class="product-carousel p-t-60 p-b-60">
+  <div class="container">
+    <div class="d-flex justify-content-between header-box">
+      <h2 class="section-header">Our Top Products</h2>
+    </div>
+    <div class="row">
+      <div class="col-12">
+        <div class="best-selling-slider">
+          <!-- Splide Slider Wrapper -->
+          <div
+            id="product-grid-splide"
+            class="splide"
+            aria-label="Featured Products"
+          >
+            <div class="splide__track">
+              <ul class="splide__list">
+                <!-- Dynamic Loop: exact structure inside -->
+                @for (item of products | slice: 0 : 8; track item.productId) {
+                  <li class="splide__slide">
+                    <app-product-card
+                      [product]="item"
+                      variant="grid-5"
+                      [showRating]="false"
+                      [isSubmitting]="isSubmitting"
+                      (addToCartClick)="openPopup($event)"
+                      (addCart)="cartAdded($event)"
+                    ></app-product-card>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Overlay -->
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+
+<!-- Popup -->
+<div class="popup-container w-520" *ngIf="showPopup">
+  <div class="popup-header">
+    <h4 class="mb-0 section-title">Add To Cart</h4>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+
+  <div class="popup-body">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="product-single-img-wrap">
+          <div class="product-single-img text-center">
+            <!-- <img [src]="baseUrl + "/uploads/products" + "singleProduct.productImage" alt=""> -->
+            <img
+              [src]="apiBaseUrlForProduct + '/' + singleProduct.productImage"
+              alt=""
+            />
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="product-single-content">
+          <h3 class="product-single-title mb-4">
+            {{ singleProduct.productName }}
+          </h3>
+          <span class="d-inline-block mb-2">
+            Category : {{ singleProduct.categoryName }}
+          </span>
+          <p class="mb-1">Brand: {{ singleProduct.brandName }}</p>
+          <p class="mb-1">PetType: {{ singleProduct.petTypeName }}</p>
+          <p class="mb-1">productType: {{ singleProduct.productTypeName }}</p>
+          <p>SKU: {{ singleProduct.sku }}</p>
+          <h4 *ngIf="singleProduct.salesPrice" class="product-single-price">
+            Rs {{ singleProduct.salesPrice }}
+          </h4>
+          <div
+            class="badge m-0"
+            [ngClass]="
+              singleProduct.availableQty > 0
+                ? 'text-bg-success '
+                : 'text-bg-danger'
+            "
+          >
+            {{
+              singleProduct.availableQty > 0
+                ?  "In Stock (" + singleProduct.availableQty + ")"
+                : "Out of Stock"
+            }}
+          </div>
+
+          <div class="outer d-flex mt-4 gap-4 align-items-center">
+            <div class="quantity">
+              <!-- Minus Button -->
+              <div
+                class="quantity-button minus"
+                [class.disabled]="
+                  quantity <= 1 ||
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+                (click)="decrease()"
+              >
+                -
+              </div>
+
+              <!-- Quantity Input -->
+              <input
+                type="text"
+                class="qtyText"
+                [(ngModel)]="quantity"
+                readonly
+                [disabled]="
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+              />
+
+              <!-- Plus Button -->
+              <div
+                class="quantity-button plus"
+                [class.disabled]="
+                  quantity >= maxQty ||
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+                (click)="increase()"
+              >
+                +
+              </div>
+            </div>
+            <button
+              class="btn btn-primary"
+              (click)="createCart()"
+              [disabled]="singleProduct?.stockQuantity <= 0 || isSubmitting"
+            >
+              <!-- Loading Spinner -->
+              <span
+                *ngIf="isSubmitting"
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+                aria-hidden="true"
+              ></span>
+
+              <!-- Button Text -->
+              {{ isSubmitting ? "Adding..." : "Add To Cart" }}
+
+              <!-- Arrow Icon (Only show when not loading) -->
+            </button>
+          </div>
+
+          <a
+            [routerLink]="['/shop/shop-single', singleProduct.productId]"
+            class="btn-link mt-4"
+          >
+            View Full Product<i class="ms-1 ri-arrow-right-long-line"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Buttons -->
+  <div class="popup-footer"></div>
+  <!-- Success Toast -->
+  <div class="popup-toast" *ngIf="showSuccessToast">
+    <i class="ri-checkbox-circle-fill"></i>
+    <span>Product added to cart successfully.</span>
+  </div>
+</div>
+
+<!-- Daraz Style Stock Limit Warning Modal -->
+<div class="daraz-modal-overlay" *ngIf="showStockWarningModal">
+  <div class="daraz-modal-content">
+    <button type="button" class="close-btn" (click)="closeStockModal()">
+      &times;
+    </button>
+
+    <!-- Red Warning Box -->
+    <div class="alert-warning-box">
+      <i class="ri-error-warning-fill warning-icon"></i>
+      <span>{{ stockWarningMessage }}</span>
+    </div>
+
+    <!-- Modal Body Text -->
+    <div class="modal-body-text">
+      <p>There is no item added to cart.</p>
+    </div>
+
+    <!-- Action Button -->
+    <div class="modal-footer-btn text-center">
+      <button
+        class="btn btn-outline-danger continue-btn"
+        (click)="closeStockModal()"
+      >
+        CONTINUE SHOPPING
+      </button>
+    </div>
+  </div>
+</div>

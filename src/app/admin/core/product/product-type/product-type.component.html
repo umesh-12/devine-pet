@@ -1,0 +1,219 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Product List -->
+    <div class="col-lg-9 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Product Types</h3>
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search Product type..."
+            [(ngModel)]="searchTerm"
+            (input)="filterCategories()"
+          />
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-64">
+                  <table class="table" style="width: 100%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 90px">S.N.</th>
+                        <th class="text-center" style="width: 150px">
+                          Product  Name
+                        </th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedItems; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * pageSize + i + 1 }}
+                        </td>
+                        <td>{{ item.productTypeName }}</td>
+                        <td>{{ item.description }}</td>
+                        <td>
+                          <span
+                            [class]="
+                              item.isActive ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isActive ? "Show" : "Hide" }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="getProductTypeId(item.productTypeId)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deleteProductType(item.productTypeId)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredProductTypeList.length === 0">
+                        <td colspan="5" class="text-center text-muted py-3">
+                          No Product types found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredProductTypeList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                    {{
+                      mathMin(
+                        currentPage * pageSize,
+                        filteredProductTypeList.length
+                      )
+                    }}
+                    of {{ filteredProductTypeList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage - 1)"
+                          aria-label="Previous"
+                        >
+                          <span aria-hidden="true">&laquo;</span>
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumbers"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="setPage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage + 1)"
+                          aria-label="Next"
+                        >
+                          <span aria-hidden="true">&raquo;</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add/Edit Form -->
+    <div class="col-lg-3">
+      <div class="card shadow-sm">
+        <form action="" #ProductTypeForm="ngForm">
+          <div class="mb-3">
+            <label class="form-label">Product Type Name</label>
+            <input
+              type="text"
+              [(ngModel)]="this.service.productTypeModel.productTypeName"
+              name="productTypeName"
+              class="form-control"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description</label>
+            <input
+              type="text"
+              [(ngModel)]="this.service.productTypeModel.description"
+              name="description"
+              class="form-control"
+            />
+          </div>
+
+          <!-- <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" [(ngModel)]="this.service.productTypeModel.createdDate" name="createdDate"
+                            class="form-control">
+                    </div> -->
+
+          <div class="mb-3">
+            <label class="form-label">Status</label>
+
+            <select
+              data-placeholder="--Select--"
+              name="isActive"
+              id="isActive"
+              class="form-control"
+            >
+              <option>Select</option>
+
+              <option value="true">Show</option>
+              <option value="false">Hide</option>
+            </select>
+          </div>
+
+          <div class="flex-wrap gap-2 d-flex">
+            <button
+              type="button"
+              class="btn btn-primary flex-grow-1"
+              (click)="saveProductType()"
+            >
+              <span
+                *ngIf="isLoading"
+                class="spinner-border spinner-border-sm me-1"
+              ></span>
+              {{
+                service.productTypeModel.productTypeId !== 0
+                  ? updateData
+                  : saveData
+              }}
+            </button>
+
+            <button type="button" class="btn btn-danger" (click)="reset()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

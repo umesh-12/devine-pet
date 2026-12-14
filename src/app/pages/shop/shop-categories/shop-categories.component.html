@@ -1,0 +1,525 @@
+<app-header></app-header>
+
+<div class="bread">
+  <div class="container">
+    <div class="breadcrumb-outer">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#">Home</a></li>
+          <li class="breadcrumb-item"><a href="#">Shop</a></li>
+          <li class="breadcrumb-item active" aria-current="page">
+            {{ selectedCategoryName }}
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<section id="productSection" class="page-shop-categories p-t-32 p-b-60">
+  <div class="container">
+    <div class="row">
+      <!-- Sidebar (Category, Pet Type, Product Type and Price Filter) -->
+      <div class="col-md-3">
+        <div class="shop-sidebar">
+          <!-- Category Filter -->
+          <!-- Category Filter -->
+          <div class="widget-category-container category-section">
+            <h4 class="filter-title">Categories</h4>
+
+            <div
+              class="category-list-wrap"
+              [class.expanded]="isCategoryExpanded"
+            >
+              <ul class="widget-category">
+                <!-- <li
+                  [class.active]="
+                    selectedCategoryId === 0 &&
+                    selectedPetTypeId === 0 &&
+                    selectedProductTypeId === 0
+                  "
+                >
+                  <a (click)="filterCategory(0)" routerLink="/shop/categories">
+                    All Products
+                  </a>
+                </li> -->
+
+                <li
+                  class="cat-parent"
+                  *ngFor="let cat of categoryList"
+                  [class.active]="selectedCategoryId === cat.categoryId"
+                >
+                  <a
+                    (click)="filterCategory(cat.categoryId)"
+                    [routerLink]="['/shop/categories']"
+                    [queryParams]="{ id: cat.categoryId }"
+                  >
+                    <span class="me-2"><i class="fa-solid fa-paw"></i></span>
+                    <span>{{ cat.categoryName }}</span>
+                  </a>
+                  <span class="count"
+                    >({{ getCategoryCount(cat.categoryId) }})</span
+                  >
+                </li>
+              </ul>
+            </div>
+
+            <!-- Dynamic Toggle Action Link -->
+            <span
+              class="toggle-text mt-2 d-inline-block fw-bold cursor-pointer"
+              (click)="toggleCategoryList()"
+            >
+              {{ isCategoryExpanded ? "View less" : "View more" }}
+              <i
+                class="fa-solid"
+                [ngClass]="
+                  isCategoryExpanded ? 'fa-chevron-up' : 'fa-chevron-down'
+                "
+              ></i>
+            </span>
+          </div>
+
+          <!-- Pet Type / Pet Category Filter -->
+          <div
+            widget-pettype-container
+            class="m-t-32"
+            *ngIf="petTypeList.length > 0"
+          >
+            <h4 class="filter-title">Pet Types</h4>
+
+            <ul class="widget-category">
+              <li
+                class="cat-parent"
+                *ngFor="let pet of petTypeList"
+                [class.active]="selectedPetTypeId === (pet.id || pet.petTypeId)"
+              >
+                <a
+                  (click)="filterPetType(pet.id || pet.petTypeId)"
+                  [routerLink]="['/shop/categories']"
+                  [queryParams]="{ petTypeId: pet.id || pet.petTypeId }"
+                >
+                  <span class="me-2"><i class="fa-solid fa-dog"></i></span>
+                  <span>{{ pet.petTypeName || pet.name }}</span>
+                </a>
+                <span class="count"
+                  >({{ getPetTypeCount(pet.id || pet.petTypeId) }})</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Product Type Filter -->
+          <div
+            widget-producttype-container
+            class="m-t-32"
+            *ngIf="productTypeList.length > 0"
+          >
+            <h4 class="filter-title">Product Types</h4>
+
+            <ul class="widget-category">
+              <li
+                class="cat-parent"
+                *ngFor="let pType of productTypeList"
+                [class.active]="
+                  selectedProductTypeId === (pType.id || pType.productTypeId)
+                "
+              >
+                <a
+                  (click)="filterProductType(pType.id || pType.productTypeId)"
+                  [routerLink]="['/shop/categories']"
+                  [queryParams]="{
+                    productTypeId: pType.id || pType.productTypeId,
+                  }"
+                >
+                  <span class="me-2"
+                    ><i class="fa-solid fa-boxes-stacked"></i
+                  ></span>
+                  <span>{{ pType.productTypeName || pType.name }}</span>
+                </a>
+                <span class="count"
+                  >({{
+                    getProductTypeCount(pType.id || pType.productTypeId)
+                  }})</span
+                >
+              </li>
+            </ul>
+          </div>
+
+          <!-- Price Filter -->
+          <div class="filter-box m-t-32">
+            <h4 class="filter-title">Filter by price</h4>
+
+            <div class="price-inputs">
+              <div class="input-group">
+                <label>Min price</label>
+                <input type="number" id="minInput" value="0" />
+              </div>
+              <div class="dash">-</div>
+              <div class="input-group">
+                <label>Max price</label>
+                <input type="number" id="maxInput" value="5000" />
+              </div>
+            </div>
+
+            <div class="range-slider">
+              <div class="slider-track"></div>
+              <input type="range" id="minRange" min="0" max="5000" value="0" />
+              <input
+                type="range"
+                id="maxRange"
+                min="0"
+                max="5000"
+                value="5000"
+              />
+            </div>
+
+            <div class="bottom-area">
+              <div class="price-text">
+                Price: Rs<span id="minPrice">40</span> — Rs<span id="maxPrice"
+                  >1,220</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Brand Filter -->
+          <div class="filter-card m-t-32">
+            <h4 class="filter-title">Brands</h4>
+
+            <div class="brand-list-wrap" [class.expanded]="isBrandExpanded">
+              <label *ngFor="let item of brandList" class="brand-item">
+                <input
+                  type="checkbox"
+                  [name]="'brand_' + item.brandId"
+                  [value]="item.brandId"
+                  [checked]="selectedBrandIds.includes(item.brandId)"
+                  (change)="onBrandChange($event, item.brandId)"
+                />
+                <span class="checkmark"></span>
+                <span class="brand-name">{{ item.brandName }}</span>
+                <span class="count">({{ getBrandCount(item.brandId) }})</span>
+              </label>
+            </div>
+
+            <!-- Dynamic Toggle Action Link -->
+            <span
+              class="toggle-text mt-2 d-inline-block fw-bold cursor-pointer"
+              (click)="toggleBrandList()"
+            >
+              {{ isBrandExpanded ? "View less" : "View more" }}
+              <i
+                class="fa-solid"
+                [ngClass]="
+                  isBrandExpanded ? 'fa-chevron-up' : 'fa-chevron-down'
+                "
+              ></i>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Product Main Content -->
+      <div class="col-md-9">
+        <div class="product-catg-content">
+          <div
+            class="product-catg-head d-flex justify-content-between align-items-center"
+          >
+            <div class="product-cat-left">
+              <p class="mb-0">
+                <strong>{{ selectedCategoryName }}</strong>
+              </p>
+              <span class="text-muted"
+                >{{ filteredProducts.length }} items found</span
+              >
+            </div>
+            <div
+              class="product-catg-head-right d-flex gap-4 align-items-center"
+            >
+              <div class="search-box">
+                <input
+                  type="text"
+                  placeholder="Search products..."
+                  (input)="onSearch($event)"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="product-catg-body m-t-32">
+            <!-- Spinner -->
+            <div *ngIf="isLoading" class="text-center p-5">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+            </div>
+
+            <!-- Empty State -->
+            <!-- <div
+              *ngIf="!isLoading && filteredProducts.length === 0"
+              class="text-center p-5 text-muted"
+            >
+              <i class="ri-search-line display-4 mb-2"></i>
+              <h3>No products found</h3>
+              <p>
+                Try adjusting your search or filter to find what you're looking
+                for.
+              </p>
+            </div> -->
+
+            <!-- Product Cards -->
+            <div class="row" *ngIf="!isLoading && filteredProducts.length > 0">
+              @for (
+                productData of paginatedProducts;
+                track productData.productId
+              ) {
+                <div class="col-md-6 col-lg-4">
+                  <app-product-card
+                    [product]="productData"
+                    variant="standard"
+                    [showRating]="false"
+                    [isSubmitting]="isSubmitting"
+                    (addToCartClick)="openPopup($event)"
+                    (addCart)="cartAdded($event)"
+                    [AvailableQty]="AvailableQty"
+                  ></app-product-card>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pagination -->
+<div
+  class="container text-center m-b-40"
+  *ngIf="!isLoading && totalPages.length > 0"
+>
+  <div class="pagination-wrapper mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item" [class.disabled]="currentPage === 1">
+        <a
+          class="page-link"
+          href="javascript:void(0)"
+          (click)="changePage(currentPage - 1)"
+        >
+          Previous
+        </a>
+      </li>
+
+      @for (page of totalPages; track page) {
+        <li class="page-item" [class.active]="currentPage === page">
+          <a
+            class="page-link"
+            href="javascript:void(0)"
+            (click)="changePage(page)"
+          >
+            {{ page }}
+          </a>
+        </li>
+      }
+
+      <li
+        class="page-item"
+        [class.disabled]="currentPage === totalPages.length"
+      >
+        <a
+          class="page-link"
+          href="javascript:void(0)"
+          (click)="changePage(currentPage + 1)"
+        >
+          Next
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<app-footer></app-footer>
+
+<!-- Overlay -->
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+
+<!-- Popup -->
+<div class="popup-container w-520" *ngIf="showPopup">
+  <div class="popup-header">
+    <h4 class="mb-0 section-title">Add To Cart</h4>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+
+  <div class="popup-body">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="product-single-img-wrap">
+          <div class="product-single-img text-center">
+            <!-- <img [src]="baseUrl + "/uploads/products" + "singleProduct.productImage" alt=""> -->
+            <img
+              [src]="apiBaseUrlForProduct + '/' + singleProduct.productImage"
+              alt=""
+            />
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="product-single-content">
+          <h3 class="product-single-title mb-4">
+            {{ singleProduct.productName }}
+          </h3>
+          <span class="d-inline-block mb-2">
+            Category : {{ singleProduct.categoryName }}
+          </span>
+          <p class="mb-1">Brand: {{ singleProduct.brandName }}</p>
+          <p class="mb-1">PetType: {{ singleProduct.petTypeName }}</p>
+          <p class="mb-1">productType: {{ singleProduct.productTypeName }}</p>
+          <p>SKU: {{ singleProduct.sku }}</p>
+          <h4 *ngIf="singleProduct.salesPrice" class="product-single-price">
+            Rs {{ singleProduct.salesPrice }}
+          </h4>
+
+          <div
+            class="badge m-0"
+            [ngClass]="
+              singleProduct.availableQty > 0
+                ? 'text-bg-success '
+                : 'text-bg-danger'
+            "
+          >
+            {{
+              singleProduct.availableQty > 0
+                ? "In Stock (" + singleProduct.availableQty + ")"
+                : "Out of Stock"
+            }}
+          </div>
+
+          <div class="outer d-flex mt-4 gap-4 align-items-center">
+            <!-- <div class="quantity">
+              <div class="quantity-button minus" (click)="decrease()">-</div>
+
+              <input
+                type="text"
+                class="qtyText"
+                [(ngModel)]="quantity"
+                readonly
+                [disabled]="
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0 ||
+                  isDisabled
+                "
+              />
+
+              <div class="quantity-button plus" (click)="increase()">+</div>
+            </div> -->
+
+            <div class="quantity">
+              <!-- Minus Button -->
+              <div
+                class="quantity-button minus"
+                [class.disabled]="
+                  quantity <= 1 ||
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+                (click)="decrease()"
+              >
+                -
+              </div>
+
+              <!-- Quantity Input -->
+              <input
+                type="text"
+                class="qtyText"
+                [(ngModel)]="quantity"
+                readonly
+                [disabled]="
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+              />
+
+              <!-- Plus Button -->
+              <div
+                class="quantity-button plus"
+                [class.disabled]="
+                  quantity >= maxQty ||
+                  !singleProduct?.availableQty ||
+                  singleProduct.availableQty <= 0
+                "
+                (click)="increase()"
+              >
+                +
+              </div>
+            </div>
+
+            <button
+              class="btn btn-outline-dark w-100"
+              (click)="createCart()"
+              [disabled]="singleProduct?.availableQty <= 0 || isSubmitting"
+              [ngClass]="{
+                'bg-light':
+                  (singleProduct?.availableQty ?? 0) <= 0 || isSubmitting,
+              }"
+            >
+              <!-- Loading Spinner -->
+              <span
+                *ngIf="isSubmitting"
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+                aria-hidden="true"
+              ></span>
+
+              <!-- Button Text -->
+              {{ isSubmitting ? "Adding..." : "Add To Cart" }}
+            </button>
+          </div>
+
+          <a
+            [routerLink]="['/shop/shop-single', singleProduct.productId]"
+            class="btn-link mt-4"
+          >
+            View Full Product<i class="ms-1 ri-arrow-right-long-line"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Buttons -->
+  <div class="popup-footer"></div>
+  <!-- Success Toast -->
+  <div class="popup-toast" *ngIf="showSuccessToast">
+    <i class="ri-checkbox-circle-fill"></i>
+    <span>Product added to cart successfully.</span>
+  </div>
+</div>
+
+<!-- Daraz Style Stock Limit Warning Modal -->
+<div class="daraz-modal-overlay" *ngIf="showStockWarningModal">
+  <div class="daraz-modal-content">
+    <button type="button" class="close-btn" (click)="closeStockModal()">
+      &times;
+    </button>
+
+    <!-- Red Warning Box -->
+    <div class="alert-warning-box">
+      <i class="ri-error-warning-fill warning-icon"></i>
+      <span>{{ stockWarningMessage }}</span>
+    </div>
+
+    <!-- Modal Body Text -->
+    <div class="modal-body-text">
+      <p>There is no item added to cart.</p>
+    </div>
+
+    <!-- Action Button -->
+    <div class="modal-footer-btn text-center">
+      <button
+        class="btn btn-outline-danger continue-btn"
+        (click)="closeStockModal()"
+      >
+        CONTINUE SHOPPING
+      </button>
+    </div>
+  </div>
+</div>

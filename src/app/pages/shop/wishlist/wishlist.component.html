@@ -1,0 +1,30 @@
+<app-header></app-header>
+<div class="bread">
+  <div class="container">
+    <div class="breadcrumb-outer">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#">Home</a></li>
+          <li class="breadcrumb-item"><a href="#">Product</a></li>
+          <li class="breadcrumb-item active" aria-current="page">wishlist</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+<section class="page-shop-details p-t-32 p-b-60">
+  <div class="container">
+    <div class="row">
+      @for (productData of productss; track productData.id) {
+        <div class="col-md-3">
+          <app-product-card
+            [product]="productData"
+            variant="standard"
+            [showRating]="false"
+          ></app-product-card>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<app-footer></app-footer>

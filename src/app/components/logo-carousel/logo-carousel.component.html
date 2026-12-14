@@ -1,0 +1,229 @@
+<div class="logo-carousel p-b-60">
+  <div class="container">
+    <div class="d-flex justify-content-between header-box">
+      <h2 class="section-header">Shop By Brands</h2>
+      <a
+        class="link-header"
+        href="#"
+        title="View All Brands"
+        style="
+          background-color: rgba(0, 0, 0, 0);
+          color: #000000;
+          border: 1px solid rgba(0, 0, 0, 0);
+        "
+      >
+        View All Brands
+        <i class="leofar leofa-arrow-right" style="color: #000000"></i>
+      </a>
+    </div>
+
+    <!-- API बाट Data आएपछि मात्र link Render गराउन ngIf थपिएको छ -->
+    <div class="logo-box" *ngIf="brandList && brandList.length > 0">
+
+      <!-- Drools -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Drools') }"
+            >
+              <img src="assets/images/brand-logo/drools.png" alt="Drools" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Purepet -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Purepet') }"
+            >
+              <img src="assets/images/brand-logo/purepet.png" alt="Purepet" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Himalaya -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Himalaya') }"
+            >
+              <img src="assets/images/brand-logo/himalaya.png" alt="Himalaya" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vet Pro -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Vet Pro') }"
+            >
+              <img src="assets/images/brand-logo/vetpro.png" alt="Vet Pro" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canny Coat -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Canny Coat') }"
+            >
+              <img
+                src="assets/images/brand-logo/CannyCoat-logo.png"
+                alt="Canny Coat"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Royal Canin -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Royal Canin') }"
+            >
+              <img
+                src="assets/images/brand-logo/Royal-Canin.png"
+                alt="Royal Canin"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enjoy -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Enjoy') }"
+            >
+              <img src="assets/images/brand-logo/enjoy.png" alt="Enjoy" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Good Boy -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Good Boy') }"
+            >
+              <img src="assets/images/brand-logo/good-boy.png" alt="Good Boy" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Me-O -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Me-O') }"
+            >
+              <img src="assets/images/brand-logo/Me-O-Logo.png" alt="Me-O" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reflex -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Reflex') }"
+            >
+              <img src="assets/images/brand-logo/reflex.png" alt="Reflex" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sathi -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Sathi') }"
+            >
+              <img src="assets/images/brand-logo/saathi.png" alt="Sathi" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simba -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Simba') }"
+            >
+              <img src="assets/images/brand-logo/simba.png" alt="Simba" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monge VetSolution -->
+      <div class="logo-content">
+        <div class="logo-image image-noefect">
+          <div class="logo_media">
+            <a
+              style="display: block"
+              [routerLink]="['/shop/categories']"
+              [queryParams]="{ brandId: getBrandIdByName('Monge VetSolution') }"
+            >
+              <img
+                src="assets/images/brand-logo/monge.png"
+                alt="Monge VetSolution"
+              />
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

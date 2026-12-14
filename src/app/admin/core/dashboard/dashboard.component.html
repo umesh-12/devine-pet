@@ -1,0 +1,137 @@
+<div class="dashboard-wrapper container-fluid p-4" *ngIf="!isLoading">
+
+  <!-- 1. Top Summary Metric Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+      <div class="metric-card card border-0 shadow-sm p-3">
+        <div class="d-flex align-items-center">
+          <div class="icon-shape bg-primary-subtle text-primary rounded-3 p-3 me-3">
+            <i class="ri-money-dollar-circle-line fs-3"></i>
+          </div>
+          <div>
+            <span class="text-secondary small fw-bold text-uppercase">Total Sales Today</span>
+            <h3 class="mb-0 fw-bold mt-1">Rs. {{ dashboardData?.summary?.todaySales | number }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="metric-card card border-0 shadow-sm p-3">
+        <div class="d-flex align-items-center">
+          <div class="icon-shape bg-success-subtle text-success rounded-3 p-3 me-3">
+            <i class="ri-shopping-bag-3-line fs-3"></i>
+          </div>
+          <div>
+            <span class="text-secondary small fw-bold text-uppercase">Total Orders</span>
+            <h3 class="mb-0 fw-bold mt-1">{{ dashboardData?.summary?.todayOrders }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="metric-card card border-0 shadow-sm p-3">
+        <div class="d-flex align-items-center">
+          <div class="icon-shape bg-warning-subtle text-warning rounded-3 p-3 me-3">
+            <i class="ri-time-line fs-3"></i>
+          </div>
+          <div>
+            <span class="text-secondary small fw-bold text-uppercase">Pending Orders</span>
+            <h3 class="mb-0 fw-bold mt-1">{{ dashboardData?.summary?.pendingOrders }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+      <div class="metric-card card border-0 shadow-sm p-3">
+        <div class="d-flex align-items-center">
+          <div class="icon-shape bg-danger-subtle text-danger rounded-3 p-3 me-3">
+            <i class="ri-error-warning-line fs-3"></i>
+          </div>
+          <div>
+            <span class="text-secondary small fw-bold text-uppercase">Low Stock Items</span>
+            <h3 class="mb-0 fw-bold mt-1">{{ dashboardData?.summary?.lowStockItems }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Dynamic CanvasJS Charts Section -->
+  <div class="row g-3 mb-4">
+    <!-- Sales Area Chart -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-3 h-100">
+        <div class="chart-header mb-3 d-flex align-items-center justify-content-between">
+          <h5 class="card-title fw-bold text-dark mb-0">
+            <i class="ri-line-chart-line me-2 text-primary"></i>Sales Trend Overview
+          </h5>
+        </div>
+        <div class="chart-body">
+          <canvasjs-chart [options]="salesChartOptions" [styles]="{width: '100%', height: '350px'}"></canvasjs-chart>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Status Chart -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm p-3 h-100">
+        <div class="chart-header mb-3 d-flex align-items-center justify-content-between">
+          <h5 class="card-title fw-bold text-dark mb-0">
+            <i class="ri-pie-chart-2-line me-2 text-primary"></i>Order Status Distribution
+          </h5>
+        </div>
+        <div class="chart-body">
+          <canvasjs-chart [options]="orderStatusChartOptions" [styles]="{width: '100%', height: '350px'}"></canvasjs-chart>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Recent Orders Activity List -->
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm p-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title fw-bold text-dark mb-0">
+            <i class="ri-file-list-3-line me-2 text-primary"></i>Recent Orders
+          </h5>
+          <span class="badge badge-color  bg-light text-dark border">Latest {{ dashboardData?.recentOrders?.length }}</span>
+        </div>
+
+        <div class="recent-orders-list  overflow-auto" style="max-height: 400px;">
+          <div class="order-row d-flex align-items-center justify-content-between p-2 mb-2 rounded-3"
+               *ngFor="let order of dashboardData?.recentOrders">
+            <div class="d-flex align-items-center">
+              <div class="avatar-box text-white fw-bold me-3 rounded-circle d-flex align-items-center justify-content-center">
+                {{ getInitial(order.customerName) }}
+              </div>
+              <div>
+                <h6 class="mb-0 fw-semibold text-capitalize text-dark">{{ order.customerName }}</h6>
+                <small class="text-muted">{{ order.orderNumber }} &bull; {{ order.orderDate | date:'mediumDate' }}</small>
+              </div>
+            </div>
+
+            <div class="text-end">
+              <div class="fw-bold text-dark">Rs. {{ order.totalAmount | number }}</div>
+              <span class="badge badge-color rounded-pill fw-semibold px-2 py-1 small"
+                    [ngClass]="{
+                      'bg-warning-subtle text-warning': order.orderStatus === 1,
+                      'bg-info-subtle text-info': order.orderStatus === 2,
+                      'bg-primary-subtle ': order.orderStatus === 3,
+                      'bg-danger-subtle text-danger': order.orderStatus === 4,
+                      'bg-success-subtle text-success': order.orderStatus === 5
+                    }">
+                {{ order.statusName }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,383 @@
+<app-header></app-header>
+
+<div class="bread">
+  <div class="container">
+    <div class="breadcrumb-outer">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item">
+            <a href="#">Home</a>
+          </li>
+
+          <li class="breadcrumb-item">
+            <a href="#">Shop</a>
+          </li>
+
+          <li class="breadcrumb-item active" aria-current="page">Checkout</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<section class="page-shop-checkout p-t-40 p-b-60">
+  <form #checkoutForm="ngForm">
+    <div class="container">
+      <div class="checkout">
+        <div class="row">
+          <!-- ================= LEFT SIDE ================= -->
+
+          <div class="col-lg-7">
+            <div class="billing-address">
+              <h4>Billing Details</h4>
+
+              <!-- Address -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="address">
+                    Address
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="address"
+                    name="address"
+                    [(ngModel)]="checkoutModel.delivery.address"
+                    #address="ngModel"
+                    autocomplete="off"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      address.invalid &&
+                      (address.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    Address is required.
+                  </small>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label for="phone">
+                    Phone number
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="phone"
+                    name="phone"
+                    [(ngModel)]="checkoutModel.delivery.phone"
+                    #phone="ngModel"
+                    autocomplete="off"
+                    pattern="^[0-9]{10}$"
+                    maxlength="10"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      phone.invalid && (phone.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    <span *ngIf="phone.errors?.['required']"
+                      >Phone number is required.</span
+                    >
+                    <span *ngIf="phone.errors?.['pattern']"
+                      >Please enter a valid 10-digit phone number.</span
+                    >
+                  </small>
+                </div>
+              </div>
+
+              <!-- City & State -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="city">
+                    City
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="city"
+                    name="city"
+                    [(ngModel)]="checkoutModel.delivery.city"
+                    #city="ngModel"
+                    autocomplete="off"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      city.invalid && (city.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    City is required.
+                  </small>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label for="state">
+                    State
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="state"
+                    name="state"
+                    [(ngModel)]="checkoutModel.delivery.state"
+                    #state="ngModel"
+                    autocomplete="off"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      state.invalid && (state.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    State is required.
+                  </small>
+                </div>
+              </div>
+
+              <!-- Postal Code & Landmark -->
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label for="postalCode">
+                    Postal Code
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="postalCode"
+                    name="postalCode"
+                    [(ngModel)]="checkoutModel.delivery.postalCode"
+                    #postalCode="ngModel"
+                    autocomplete="off"
+                    pattern="^[0-9]+$"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      postalCode.invalid &&
+                      (postalCode.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    Only numbers allowed for Postal Code.
+                  </small>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <label for="landmark">
+                    Landmark
+                    <span class="text-danger">*</span>
+                  </label>
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="landmark"
+                    name="landmark"
+                    [(ngModel)]="checkoutModel.delivery.landmark"
+                    #landmark="ngModel"
+                    autocomplete="off"
+                    maxlength="100"
+                    required
+                  />
+
+                  <small
+                    *ngIf="
+                      landmark.invalid &&
+                      (landmark.touched || checkoutForm.submitted)
+                    "
+                    class="text-danger"
+                  >
+                    Landmark is required.
+                  </small>
+                </div>
+              </div>
+
+              <!-- Delivery Notes -->
+              <div class="order-note mb-3">
+                <label for="deliveryNotes"> Delivery Notes </label>
+
+                <textarea
+                  id="deliveryNotes"
+                  name="deliveryNotes"
+                  [(ngModel)]="checkoutModel.delivery.deliveryNotes"
+                  cols="30"
+                  rows="3"
+                  class="form-control"
+                  autocomplete="off"
+                ></textarea>
+              </div>
+
+              <!-- Remarks -->
+              <div class="order-note mb-3">
+                <label for="remarks"> Remarks </label>
+
+                <textarea
+                  id="remarks"
+                  name="remarks"
+                  [(ngModel)]="checkoutModel.remarks"
+                  cols="30"
+                  rows="3"
+                  class="form-control"
+                  autocomplete="off"
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= RIGHT SIDE ================= -->
+          <div class="col-lg-5">
+            <div class="order-review">
+              <h3>Your Order</h3>
+              <table class="shop-table w-100">
+                <tbody>
+                  <tr>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                  <tr *ngFor="let item of cartList">
+                    <td style="width: 80px">
+                      <img
+                        [src]="productImageBase64 + '/' + item.imageUrl"
+                        alt=""
+                      />
+                    </td>
+
+                    <td>
+                      {{ item.productName }}
+                    </td>
+                    <td>
+                      {{ item.unitPrice }}
+                    </td>
+                    <td class="text-center">
+                      {{ item.quantity }}
+                    </td>
+
+                    <td class="text-end">
+                      Rs {{ item.unitPrice * item.quantity }}
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <th colspan="4">Total Amount</th>
+                    <td class="text-end">
+                      <span class="price-amount clr-dark font-bold">
+                        <span class="price-currencySymbol">Rs </span>
+                        {{ cartTotalPrice + shippingCharge | number: "1.2-2" }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div
+              class="payment-method d-flex flex-wrap justify-content-between gap-3 m-t-32"
+            >
+              <div class="payment-method-left">
+                <h3>Payment</h3>
+                <p>All transactions are secure and encrypted.</p>
+
+                <div class="payment-card">
+                  <div class="payment-card-header">
+                    <div class="payment-card-header-left clr-dark">
+                      <input
+                        type="radio"
+                        id="cashDelivery"
+                        name="paymentMethod"
+                        value="cash"
+                        [(ngModel)]="paymentMethod"
+                      />
+                      <label for="cashDelivery" class="mb-0"
+                        >Cash on delivery</label
+                      >
+                    </div>
+                    <div class="payment-card-header-right">
+                      <img
+                        width="40px"
+                        src="../../../../assets/img/payment-methods/money.png"
+                        alt=""
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="payment-method-right">
+                <img src="assets/img/qr-code.jpg" alt="" width="140px" />
+              </div>
+            </div>
+            <button
+              type="submit"
+              class="btn btn-primary m-t-24"
+              [disabled]="isLoading"
+              (click)="postCheckOut(checkoutForm)"
+            >
+              {{ isLoading ? "Processing..." : "Proceed to checkout" }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- Toast Popup Container Stack -->
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorAddress">
+  <i class="ri-error-warning-line"></i>
+  <span>Address is required.</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorCity">
+  <i class="ri-error-warning-line"></i>
+  <span>City is required.</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorState">
+  <i class="ri-error-warning-line"></i>
+  <span>State is required.</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorPostalCode">
+  <i class="ri-error-warning-line"></i>
+  <span>Postal code is required (numbers only).</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorLandmark">
+  <i class="ri-error-warning-line"></i>
+  <span>Landmark is required.</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorPayment">
+  <i class="ri-error-warning-line"></i>
+  <span>Please select a payment method.</span>
+</div>
+
+<div class="popup-toast popup-toast--checkout" *ngIf="showErrorRemarks">
+  <i class="ri-error-warning-line"></i>
+  <span>Remarks is required.</span>
+</div>
+
+<app-footer></app-footer>

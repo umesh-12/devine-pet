@@ -1,0 +1,155 @@
+// src/sass/_variables.scss
+
+// ======================
+// Color System
+// ======================
+
+// Base Colors
+$white: #fff !default;
+
+// Grey Scale
+$grey-50: #dcdddf !default;
+$grey-100: #c5c5c5 !default;
+$grey-200: #9a9fa3 !default;
+
+$grey-300: #686e74 !default;
+$grey-400: #353e46 !default;
+$grey-500: #030e18 !default;
+
+// green Scale
+$green-100: #6ab6a8 !default;
+$green-200: #51aa9a !default;
+$green-300: #399d8b !default;
+$green-400: #20917d !default;
+$green-500: #07856e !default;
+$green-600: #067863 !default;
+$green-700: #066a58 !default;
+$green-800: #055d4d !default;
+$green-900: #045042 !default;
+
+$red-500: #e12424 !default;
+$red-600: #cb2020 !default;
+
+// purple Scale
+$purple-100: #a083e9 !default;
+$purple-200: #906ee5 !default;
+$purple-300: #8059e1 !default;
+$purple-400: #7045de !default;
+$purple-500: #6030da !default;
+$purple-600: #562bc4 !default;
+$purple-700: #4d26ae !default;
+$purple-800: #432299 !default;
+$purple-900: #3a1d83 !default;
+
+// Teal Scale
+$teal-300: #4295aa !default;
+$teal-400: #2b88a0 !default;
+$teal-500: #137b95 !default;
+$teal-600: #116f86 !default;
+$teal-700: #0f6277 !default;
+$teal-800: #285966 !default;
+
+// blue grey
+$blue-grey-800: #242e37 !default;
+$blue-grey-700: #29343e !default;
+$blue-grey-600: #2e3b46 !default;
+$blue-grey-500: #33414e !default;
+$blue-grey-400: #475460 !default;
+$blue-grey-300: #5c6771 !default;
+$blue-grey-200: #707a83 !default;
+$blue-grey-100: #858d95 !default;
+$blue-grey-0: #d9dbdd !default;
+
+// Orange Scale
+$orange-300: #ff9356 !default;
+$orange-400: #ff8641 !default;
+$orange-500: #ff782c !default;
+$orange-600: #e66c28 !default;
+$orange-700: #cc6023 !default;
+$orange-800: #b3541f !default;
+
+// blue Scale
+$blue-100: #679ec4 !default;
+$blue-200: #4e8eba !default;
+$blue-300: #357db0 !default;
+$blue-400: #1b6da6 !default;
+$blue-500: #025d9c !default;
+$blue-600: #02548c !default;
+$blue-700: #024a7d !default;
+$blue-800: #01416d !default;
+
+// Primary Scale
+$primary-0: $blue-grey-0 !default;
+$primary-100: $blue-100 !default;
+$primary-200: $blue-200 !default;
+$primary-300: $blue-300 !default;
+$primary-400: $blue-400 !default;
+$primary-500: $blue-500 !default;
+$primary-600: $blue-600 !default;
+$primary-700: $blue-700 !default;
+$primary-800: $blue-800 !default;
+
+$secondary-300: $green-300 !default;
+$secondary-400: $green-400 !default;
+$secondary-500: $green-500 !default;
+$secondary-600: $green-600 !default;
+
+// UI Colors
+$border: $grey-100 !default;
+$body-text: $grey-400 !default;
+$th-bg: #e7eef0 !default;
+$text-primary: $primary-500 !default;
+$text-secondary: $secondary-500 !default;
+
+// ======================
+// Typography
+// ======================
+
+// Base Typography
+$font-family-base: "Roboto", sans-serif !default;
+$font-size-base: 0.9375rem !default; // 15px
+$line-height-base: 1.857 !default; // ~26px/14px
+$font-weight-base: 400 !default;
+$font-weight-light: 300 !default;
+$font-weight-normal: 400 !default;
+$font-weight-bold: 500 !default;
+
+// Headings
+$headings-font-family-1: "Quicksand", serif !default;
+$headings-font-weight: 600 !default;
+$headings-line-height: 1.3 !default;
+$headings-color: $grey-500 !default;
+$headings-margin-bottom: 1.5rem !default;
+
+$h1-font-size: 1.5rem !default; // 24px
+$h2-font-size: 1.25rem !default; // 20px
+$h3-font-size: 18px !default; // 18px
+$h4-font-size: 0.9375rem !default; // 15px
+
+// ======================
+// Body & Layout
+// ======================
+
+$body-bg: $white !default;
+$body-color: $body-text !default;
+
+// ======================
+// Links
+// ======================
+
+$link-color: $body-text !default;
+$link-decoration: none !default;
+$link-hover-color: $primary-500 !default;
+$link-hover-decoration: none !default;
+
+// ======================
+// Spacing & Paragraphs
+// ======================
+
+$paragraph-margin-bottom: 1rem !default;
+
+// ======================
+// Assets Path
+// ======================
+
+$imgUrl: "../../dist/images/" !default;

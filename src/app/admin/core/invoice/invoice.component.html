@@ -1,0 +1,190 @@
+<div class="invoice-page" *ngIf="invoice">
+  <!-- ============================= -->
+  <!-- SCREEN TOOLBAR -->
+  <!-- ============================= -->
+  <!-- <div class="invoice-toolbar no-print">
+    <div>
+      <h3>Invoice</h3>
+      <span class="invoice-number">{{ invoice.invoiceNo }}</span>
+    </div>
+
+    <div class="print-buttons">
+      <button
+        type="button"
+        class=" btn btn-primary tax btn btn-primary"
+        [disabled]="printing"
+        (click)="printInvoice(-1)"
+      >
+        TAX INVOICE
+        <span class="count">{{ getPrintCount(-1) }}</span>
+      </button>
+
+      <button
+        type="button"
+        class=" btn btn-primary"
+        [disabled]="printing"
+        (click)="printInvoice(0)"
+      >
+        INVOICE
+        <span class="count">{{ getPrintCount(0) }}</span>
+      </button>
+
+      <button
+        type="button"
+        class=" btn btn-primary"
+
+        [disabled]="printing"
+        (click)="printInvoice(1)"
+      >
+        COPY OF INVOICE (1)
+        <span class="count">{{ getPrintCount(1) }}</span>
+      </button>
+
+      <button
+        type="button"
+        class=" btn btn-primary"
+        [disabled]="printing"
+        (click)="printInvoice(2)"
+      >
+        COPY OF INVOICE (2)
+        <span class="count">{{ getPrintCount(2) }}</span>
+      </button>
+    </div>
+  </div> -->
+
+  <!-- ============================= -->
+  <!-- PRINTABLE BILL -->
+  <!-- ============================= -->
+  <div class="invoice-container">
+    <!-- HEADER -->
+    <div class="invoice-header">
+      <div class="company-logo" *ngIf="invoice.logoUrl">
+        <img [src]="baseurl + '/' + invoice.logoUrl" alt="Company Logo" />
+      </div>
+
+      <div class="company-information">
+        <h1>{{ invoice.companyName }}</h1>
+        <div>{{ invoice.companyAddress }}</div>
+        <div>Phone: {{ invoice.companyPhone }}</div>
+        <div *ngIf="invoice.companyEmail">
+          Email: {{ invoice.companyEmail }}
+        </div>
+
+        <div *ngIf="invoice.registrationNo">
+          Reg. No: {{ invoice.registrationNo }}
+        </div>
+      </div>
+
+      <div class="invoice-information">
+        <div class="document-title">
+          {{ getCurrentPrintLabel() }}
+        </div>
+
+        <table>
+          <tr>
+            <td>Invoice No.</td>
+            <td>
+              <strong>{{ invoice.invoiceNo }}</strong>
+            </td>
+          </tr>
+          <tr>
+            <td>Order No.</td>
+            <td>{{ invoice.orderNumber }}</td>
+          </tr>
+          <tr>
+            <td>Date</td>
+            <td>{{ invoice.orderDate | date: "dd-MM-yyyy" }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- CUSTOMER -->
+    <div class="customer-section">
+      <div class="customer-title">BILL TO</div>
+      <div class="customer-details">
+        <div>
+          <strong>{{ invoice.customerName || "Walk-in Customer" }}</strong>
+        </div>
+        <div *ngIf="invoice.customerPhone">
+          Phone: {{ invoice.customerPhone }}
+        </div>
+        <div *ngIf="invoice.customerEmail">
+          Email: {{ invoice.customerEmail }}
+        </div>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th width="5%">#</th>
+          <th>Product</th>
+          <th>Code</th>
+          <th class="text-right">Qty</th>
+          <th class="text-right">Rate</th>
+          <th class="text-right">Discount</th>
+          <th class="text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of invoice.items; let i = index">
+          <td>{{ i + 1 }}</td>
+          <td>
+            <strong>{{ item.productName }}</strong>
+            <div class="small-text" *ngIf="item.sku">SKU: {{ item.sku }}</div>
+          </td>
+          <td>{{ item.productCode || item.barcode || "-" }}</td>
+          <td class="text-right">{{ item.quantity }}</td>
+          <td class="text-right">{{ item.unitPrice | number: "1.2-2" }}</td>
+          <td class="text-right">
+            {{ item.discountAmount | number: "1.2-2" }}
+          </td>
+          <td class="text-right">{{ item.totalAmount | number: "1.2-2" }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- TOTALS -->
+    <div class="totals-section">
+      <table>
+        <tr>
+          <td>Sub Total</td>
+          <td class="text-right">
+            {{ calculateSubtotal() | number: "1.2-2" }}
+          </td>
+        </tr>
+        <tr>
+          <td>Discount</td>
+          <td class="text-right">
+            {{ calculateDiscount() | number: "1.2-2" }}
+          </td>
+        </tr>
+        <tr class="grand-total">
+          <td>TOTAL</td>
+          <td class="text-right">
+            {{ calculateNetAmount() | number: "1.2-2" }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="invoice-footer">
+      <div>
+        Prepared By: <strong>{{ invoice.preparedByName || "-" }}</strong>
+      </div>
+      <div class="signature">Authorized Signature</div>
+    </div>
+
+    <div class="thank-you">Thank you for your business. See you again !</div>
+    <div class="text-muted text-center" style="font-size: 12px; font-style: italic;" *ngIf="invoice.website">{{ invoice.website }}</div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="loading" *ngIf="loading">Loading invoice...</div>
+
+<!-- ERROR -->
+<div class="error" *ngIf="errorMessage">{{ errorMessage }}</div>

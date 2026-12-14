@@ -1,0 +1,503 @@
+<div class="dashboard__orders card position-relative">
+  <div class="card-header-order">
+    <h4>My Orders History</h4>
+  </div>
+  <div class="card-divider"></div>
+  <div class="card-table">
+    <div class="table__wrapper table__wrapper-70">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>S.N.</th>
+            <!-- <th>Order No</th> -->
+            <th>Order Id</th>
+            <!-- <th>Delivery Charge</th> -->
+            <th>Order Status</th>
+            <th>Total Amount</th>
+            <th style="width: 310px">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- डेटा भएको बेला Row देखाउने -->
+          <ng-container *ngIf="!isLoading && orderList.length > 0">
+            <tr *ngFor="let item of orderList; let i = index">
+              <td>{{ i + 1 }}</td>
+              <!-- <td>{{ item.orderNo }}</td> -->
+              <td>#{{ item.orderId }}</td>
+              <!-- <td>Rs. {{ item.deliveryCharge }}</td> -->
+              <td>
+                <!-- <span
+                  *ngIf="item.orderStatus === 2"
+                  class="text-success fw-bold"
+                >
+                  CONFIRM
+                </span>
+                <span *ngIf="item.orderStatus === 1" class="text-info fw-bold">
+                  PENDING
+                </span> -->
+
+                <span
+                  class="fw-bold"
+                  [ngClass]="{
+                    'text-secondary':
+                      item.orderStatus == '1' || item.orderStatus == 1,
+                    'text-info':
+                      item.orderStatus == '2' || item.orderStatus == 2,
+                    'text-warning':
+                      item.orderStatus == '3' || item.orderStatus == 3,
+                    'text-danger':
+                      item.orderStatus == '4' || item.orderStatus == 4,
+                    'text-success ':
+                      item.orderStatus == '5' || item.orderStatus == 5,
+                  }"
+                >
+                  {{
+                    item.orderStatus == "1"
+                      ? "PENDING"
+                      : item.orderStatus == "2"
+                        ? "CONFIRMED"
+                        : item.orderStatus == "3"
+                          ? " SHIPPED / OUT FOR DELIVERY"
+                          : item.orderStatus == "4"
+                            ? "CANCELLED"
+                            : item.orderStatus == "5"
+                              ? "DELIVERED"
+                              : "PENDING"
+                  }}
+                </span>
+              </td>
+              <td>Rs. {{ item.totalAmount }}</td>
+              <td>
+                <div class="d-flex btn-groups gap-2">
+                  <button
+                    class="btn btn-sm btn-primary me-1"
+                    (click)="openPopup(item.orderId)"
+                  >
+                    <i class="fa fa-eye me-1"></i> View
+                  </button>
+
+                  <button
+                    *ngIf="item.orderStatus == '5' || item.orderStatus == 5"
+                    class="btn btn-sm btn-primary me-1"
+                    (click)="openOrderPopup(item.orderId)"
+                  >
+                    <i class="fa fa-undo me-1"></i> Return Order
+                  </button>
+
+                  <button
+                    *ngIf="item.orderStatus == '2' || item.orderStatus == 2"
+                    class="btn btn-sm btn-danger me-1"
+                    (click)="cancelOrder(item)"
+                  >
+                    <i class="fa fa-trash me-1"></i> Cancel
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+
+          <!-- डेटा load भइ नसकेको वा खाली भएको बेला Message देखाउने -->
+          <tr *ngIf="!isLoading && orderList.length === 0">
+            <td colspan="7" class="text-center py-4">
+              <strong>No orders found.</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Component -->
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-520" style="min-height: 20vh" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Order Product List</h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body">
+    <div class="table-responsive-sm" style="overflow: auto; min-height: 40vh">
+      <table style="width: 100%" class="table-1">
+        <thead>
+          <tr>
+            <th style="width: 120px">Serial No.</th>
+            <th>Product Name</th>
+            <th>Product Name</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th class="text-end">Total Amount</th>
+            <th style="width: 200px; text-align: right">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of productList; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.productName }}</td>
+            <td>
+              <img
+                src="{{ apiBaseUrlForProduct + '/' + item.productImage }}"
+                alt=""
+                style="width: 110px; height: 100px; object-fit: contain"
+              />
+            </td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice | number: "1.2-2" }}</td>
+            <td class="text-end">{{ item.totalAmount | number: "1.2-2" }}</td>
+            <td class="text-end">
+              <a
+                [routerLink]="['/shop/shop-single', item.productId]"
+                class="btn-link"
+                [queryParams]="{ tab: 'review' }"
+                (click)="onBasketClick(item.orderId)"
+              >
+                Review Product
+              </a>
+            </td>
+          </tr>
+          <tr
+            *ngIf="productList.length > 0"
+            style="
+              position: fixed;
+              left: 0;
+              bottom: 0;
+              width: 100%;
+              background-color: #fff;
+              z-index: 1;
+              display: table;
+            "
+          >
+            <td style="width: 100%">
+              <table style="width: 100%">
+                <tr>
+                  <td colspan="6" class="text-end" width="93%">
+                    <strong> Grand Total</strong>
+                  </td>
+                  <td colspan="1" class="text-end">
+                    <strong>{{
+                      calculateGrandTotal() | number: "1.2-2"
+                    }}</strong>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<!-- Order Popup Component -->
+<div
+  class="popup-overlay"
+  (click)="closeOrderPopup()"
+  *ngIf="showOrderPopup()"
+></div>
+<div
+  class="popup-container w-lg-92"
+  style="min-height: 20vh"
+  *ngIf="showOrderPopup()"
+>
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Order Product List</h3>
+    <span class="close-btn" (click)="closeOrderPopup()">×</span>
+  </div>
+  <div class="popup-body">
+    <div class="row">
+      <!-- LEFT: Sales Return List -->
+      <div class="col-lg-9 mb-4">
+        <div class="card shadow-sm">
+          <div
+            class="card-header d-flex justify-content-between align-items-center pt-0 p-0"
+          >
+            <h3 class="mb-0">Sales Return Panel</h3>
+            <!-- Invoice search -->
+            <form #returnableForm="ngForm" style="width: 400px">
+              <div class="row">
+                <div class="col-md-8 mb-3">
+                  <label class="form-label text-start">InvoiceNo</label>
+                  <input
+                    autocomplete="off"
+                    class="form-control mb-2"
+                    type="text"
+                    name="invoiceNo"
+                    [(ngModel)]="model.invouceNo"
+                    required
+                  />
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">&nbsp;</label>
+                  <button
+                    class="btn btn-primary"
+                    style="line-height: 35px; height: 35px"
+                    type="button"
+                    (click)="returnable()"
+                    [disabled]="isLoading || !model.invouceNo"
+                  >
+                    {{ isLoading ? "Processing..." : "Search" }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-body p-0">
+            <div class="card-body px-0">
+              <div class="row">
+                <div class="card-table">
+                  <div class="table-responsive-sm">
+                    <div class="table__wrapper table__wrapper-50">
+                      <table class="table" style="width: 150%">
+                        <thead class="table__head">
+                          <tr>
+                            <th style="width: 70px">S.N.</th>
+                            <th>Order Id</th>
+                            <th>Order Number</th>
+                            <th>Original InvoiceNo</th>
+                            <th>Customer Name</th>
+                            <th>Customer Phone</th>
+                            <th>Order Date</th>
+                            <th>Order Status</th>
+                            <th>Total Amount</th>
+                            <th>Created Date</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr *ngIf="returnableData">
+                            <td>1</td>
+                            <td>{{ returnableData.orderId }}</td>
+                            <td>{{ returnableData.orderNumber }}</td>
+                            <td>{{ returnableData.originalInvoiceNo }}</td>
+                            <td>{{ returnableData.customerName }}</td>
+                            <td>{{ returnableData.customerPhone }}</td>
+                            <td>
+                              {{
+                                returnableData.orderDate | date: "yyyy-MM-dd"
+                              }}
+                            </td>
+                            <td>
+                              <span
+                                class="badge"
+                                [ngClass]="{
+                                  'bg-secondary':
+                                    returnableData.orderStatus == '1' ||
+                                    returnableData.orderStatus == 1,
+                                  'bg-info text-dark':
+                                    returnableData.orderStatus == '2' ||
+                                    returnableData.orderStatus == 2,
+                                  'bg-warning text-dark':
+                                    returnableData.orderStatus == '3' ||
+                                    returnableData.orderStatus == 3,
+                                  'bg-danger':
+                                    returnableData.orderStatus == '4' ||
+                                    returnableData.orderStatus == 4,
+                                  'bg-success':
+                                    returnableData.orderStatus == '5' ||
+                                    returnableData.orderStatus == 5,
+                                }"
+                              >
+                                {{
+                                  returnableData.orderStatus == "1"
+                                    ? "PENDING"
+                                    : returnableData.orderStatus == "2"
+                                      ? "CONFIRMED"
+                                      : returnableData.orderStatus == "3"
+                                        ? " SHIPPED / OUT FOR DELIVERY"
+                                        : returnableData.orderStatus == "4"
+                                          ? "CANCELLED"
+                                          : returnableData.orderStatus == "5"
+                                            ? "DELIVERED"
+                                            : "PENDING"
+                                }}
+                              </span>
+                            </td>
+                            <td>{{ returnableData.totalAmount }}</td>
+                            <td>
+                              {{
+                                returnableData.createdDate | date: "yyyy-MM-dd"
+                              }}
+                            </td>
+                          </tr>
+                          <tr *ngIf="!returnableData">
+                            <td
+                              colspan="10"
+                              class="text-center text-muted py-4"
+                            >
+                              No data found. Search an invoice number.
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- Product details (from API "details") -->
+            <div class="card-body px-0" *ngIf="returnableData?.details?.length">
+              <h5 class="mb-3 px-3">Returnable Items</h5>
+              <div class="table-responsive-sm">
+                <table class="table">
+                  <thead class="table__head">
+                    <tr>
+                      <th style="width: 50px">
+                        <input
+                          type="checkbox"
+                          [checked]="allSelected"
+                          (change)="toggleAll($any($event.target).checked)"
+                          title="Select All"
+                        />
+                      </th>
+                      <th style="width: 70px">S.N.</th>
+                      <th>Product Code</th>
+                      <th>Product Name</th>
+                      <th>Sold Qty</th>
+                      <th>Already Returned</th>
+                      <th>Returnable Qty</th>
+                      <th>Unit Price</th>
+                      <th>Discount</th>
+                      <th>Total</th>
+                      <th style="width: 130px">Return Qty</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let d of returnableData.details; let i = index">
+                      <td>
+                        <input
+                          type="checkbox"
+                          [checked]="d.isSelected"
+                          [disabled]="d.returnableQuantity <= 0"
+                          (change)="toggleItem(d, $any($event.target).checked)"
+                        />
+                      </td>
+                      <td>{{ i + 1 }}</td>
+                      <td>{{ d.productCode }}</td>
+                      <td>{{ d.productName }}</td>
+                      <td>{{ d.soldQuantity }}</td>
+                      <td>{{ d.alreadyReturnedQuantity }}</td>
+                      <td>{{ d.returnableQuantity }}</td>
+                      <td>{{ d.unitPrice }}</td>
+                      <td>{{ d.discountAmount }}</td>
+                      <td>{{ d.totalAmount }}</td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control"
+                          min="0"
+                          [max]="d.returnableQuantity"
+                          [name]="'returnQty' + i"
+                          [disabled]="d.returnableQuantity <= 0"
+                          [(ngModel)]="d.returnQuantity"
+                          (ngModelChange)="onQtyChange(d, $event)"
+                        />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Returnable form -->
+      <div class="col-lg-3">
+        <div class="card shadow-sm pt-0">
+          <div class="card-header">
+            <h5 class="mb-0 text-center">Returnable</h5>
+          </div>
+          <form action="" #salesReturnForm="ngForm">
+            <div class="row">
+              <div class="mb-3">
+                <label class="form-label required">Fiscal Year</label>
+                <select
+                  name="fiscalYearId"
+                  class="form-control"
+                  [(ngModel)]="fiscalYearId"
+                >
+                  <option [ngValue]="null">--Select Fiscal Year--</option>
+                  <option
+                    *ngFor="let item of fiscalYearList"
+                    [ngValue]="item.fiscalYearId"
+                  >
+                    {{ item.fiscalYear }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Return reason</label>
+                <textarea
+                  [(ngModel)]="service.SalesReturnModel.returnReason"
+                  name="returnReason"
+                  class="form-control"
+                  rows="2"
+                ></textarea>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Remarks</label>
+                <textarea
+                  [(ngModel)]="service.SalesReturnModel.remarks"
+                  name="remarks"
+                  class="form-control"
+                  rows="2"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="flex-wrap gap-2 d-flex justify-content-end">
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="saveSalesReturn()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                Save
+              </button>
+              <button type="button" class="btn btn-danger" (click)="reset()">
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<!-- Loading Spinner Overlay -->
+<div *ngIf="isLoading" class="loader-overlay">
+  <svg
+    width="50"
+    height="50"
+    viewBox="0 0 50 50"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="25"
+      cy="25"
+      r="20"
+      fill="none"
+      stroke="#ccc"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-dasharray="80 45"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="0 25 25"
+        to="360 25 25"
+        dur="0.8s"
+        repeatCount="indefinite"
+      />
+    </circle>
+  </svg>
+</div>

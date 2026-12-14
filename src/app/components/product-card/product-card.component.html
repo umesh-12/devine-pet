@@ -1,0 +1,151 @@
+<div class="card-wrapper" [class.product-grid-5]="variant === 'grid-5'">
+  <span class="visually-hidden">{{ product.productName }}</span>
+
+  <div class="card card--product">
+    <a
+      [routerLink]="['/shop/shop-single', product.productId]"
+      class="full-unstyled-link"
+    >
+      <div class="card__inner">
+        <div class="img-outer text-center">
+          <img
+            [src]="apiBaseUrlForProduct + '/' + product.productImage"
+            alt=""
+          />
+        </div>
+        <div class="media media--transparent media--adapt media--hover-effect">
+          <!-- <img src="assets/images/about-us.jpg" alt="" /> -->
+          <!-- <img src="assets/images/single-product/single-product-4.jpg" alt="" /> -->
+        </div>
+
+        <!-- <div *ngIf="product.categoryName" class="card__labal">
+          <div class="product-label product-label-sale">
+            {{ product.categoryName }}
+          </div>
+        </div> -->
+      </div>
+    </a>
+
+    <!-- Overlay Controls -->
+    <div
+      class="servicer-product"
+      [class.servicer-product-grid-5]="variant === 'grid-5'"
+    >
+      <div class="product-card__overlay">
+        <!-- Quick View -->
+        <div class="btn-product js-btn-quickview">
+          <span (click)="onBasketClick($event)">
+            <i class="leofal leofa-search"></i>
+          </span>
+          <span class="name-btn-product">Quick view</span>
+        </div>
+
+        <!-- Variant standard मा "Add to Cart" Hover भित्रै राख्ने भए -->
+        @if (variant === "standard") {
+          <form class="form-1">
+            <div class="div__buttons">
+              <button
+                type="button"
+                class="div__submit button button--full-width"
+                (click)="addCartClick($event)"
+               [disabled]="AvailableQty <= 0 || isSubmitting"
+              >
+                <!-- Loading Spinner -->
+                <span
+                  *ngIf="isSubmitting"
+                  class="spinner-border spinner-border-sm me-1"
+                  role="status"
+                  aria-hidden="true"
+                ></span>
+
+                <i class="leofal leofa-shopping-basket"></i>
+                <span class="name-btn-product"
+                  >Add to Cart <i class="fa-solid fa-basket-shopping ms-2"></i
+                ></span>
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </div>
+
+    <!-- Variant grid-5 मा "Add to Cart" तल राख्ने भए -->
+    @if (variant === "grid-5") {
+      <div class="product-card__grid-5">
+        <div class="div__buttons">
+          <button
+            class="div__submit button button--full-width"
+            (click)="addCartClick($event)"
+               [disabled]="AvailableQty <= 0 || isSubmitting"
+          >
+            <!-- Loading Spinner -->
+            <span
+              *ngIf="isSubmitting"
+              class="spinner-border spinner-border-sm me-1"
+              role="status"
+              aria-hidden="true"
+            ></span>
+
+            <!-- Button Text -->
+            {{ isSubmitting ? "Adding..." : "Add To Cart" }}
+             <i class="fa-solid fa-basket-shopping ms-2"></i>
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Information Section -->
+  <div class="card-information">
+    <div class="card-information__wrapper">
+      <!-- Price -->
+      <div class="price price--on-sale">
+        <dl>
+          <div class="price__sale">
+            @if (product.salesPrice) {
+              <dd>
+                <span class="price-item price-item--sale">
+                  <span class="money">Rs {{ product.salesPrice }}</span>
+                </span>
+              </dd>
+            }
+            <!-- @if (product.comparePrice) {
+              <dd class="price__compare">
+                <s class="price-item price-item--regular">
+                  <span class="money">Rs {{ product.salesPrice }}</span>
+                </s>
+              </dd>
+            } -->
+          </div>
+        </dl>
+      </div>
+
+      <!-- Title -->
+      <a
+        [routerLink]="['/shop/shop-single', product.productId]"
+        class="full-unstyled-link name-product"
+      >
+        <span class="card-information__text">{{ product.productName }}</span>
+      </a>
+
+      <!-- Conditional Ratings -->
+      @if (showRating && product.rating) {
+        <div class="rating" role="img">
+          <span
+            class="disable-rating-star rating-star color-icon-text"
+            style="--rating: 0"
+          ></span>
+        </div>
+        <p class="rating-text caption">
+          <span>({{ product.rating }})</span>
+        </p>
+        <p class="rating-count caption">
+          <span>({{ product.reviewsCount }})</span>
+        </p>
+      }
+    </div>
+  </div>
+</div>
+<!-- HTML को Element नै थप-घट गर्नु छ: *ngIf="isHomePage" वा *ngIf="isCategoryPage" use garne.
+
+CSS को Class थप्नु वा बदल्नु छ: [ngClass]="isHomePage ? 'class-A' : 'class-B'" use garne. -->

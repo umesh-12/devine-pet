@@ -1,0 +1,50 @@
+<div class="body-layout admin">
+  <div class="row">
+    <div class="col-lg-6 mb-4">
+      <div class="card shadow-sm">
+
+
+        <div class="card-body px-0">
+          <div class="card shadow-sm">
+            <form action="" #promotionForm="ngForm">
+              <div class="mb-3">
+                <label class="form-label">Title</label>
+                <input
+                  type="text"
+                  [(ngModel)]="this.service.promotionModel.title"
+                  name="title"
+                  class="form-control"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Message</label>
+                <textarea
+                  [(ngModel)]="service.promotionModel.message"
+                  name="message"
+                  class="form-control"
+                ></textarea>
+              </div>
+              <div class="flex-wrap gap-2 d-flex">
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  (click)="savePromotion()"
+                >
+                  <span
+                    *ngIf="isLoading"
+                    class="spinner-border spinner-border-sm me-1"
+                  ></span>
+                  save
+                </button>
+
+                <button type="button" class="btn btn-danger" (click)="reset()">
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

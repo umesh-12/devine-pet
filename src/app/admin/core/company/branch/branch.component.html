@@ -1,0 +1,331 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Branch List Section -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <div class="btn-wrap-custom mb-4">
+          <button class="btn btn-primary btn-sm" (click)="openPopup()">
+            Add Branch List
+          </button>
+        </div>
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Branch List</h3>
+
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search branch..."
+            [(ngModel)]="searchTerm"
+            (input)="filterBranches()"
+          />
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-54">
+                  <table class="table" style="width: 100%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 70px">S.N.</th>
+                        <th>Branch Name</th>
+                        <th>Branch Code</th>
+                        <th>Company</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>iS Head Office</th>
+                        <th>Status</th>
+                        <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedItems; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * pageSize + i + 1 }}
+                        </td>
+                        <td>
+                          <strong>{{ item.branchName }}</strong>
+                        </td>
+                        <td>{{ item.branchCode }}</td>
+                        <td>{{ item.companyName || "N/A" }}</td>
+                        <td>
+                          {{ item.email }}
+                        </td>
+                        <td>{{ item.phone }}</td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.isHeadOffice ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isHeadOffice ? "Yes" : "No" }}
+                          </span>
+                        </td>
+
+                        <td>
+                          <span
+                            [class]="
+                              item.isActive ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.isActive ? "Show" : "hide" }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openPopup(item.branchId)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deleteBranch(item.branchId)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredBranchList.length === 0">
+                        <td colspan="9" class="text-center text-muted py-3">
+                          No branches found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredBranchList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                    {{
+                      mathMin(currentPage * pageSize, filteredBranchList.length)
+                    }}
+                    of {{ filteredBranchList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage - 1)"
+                          aria-label="Previous"
+                        >
+                          <span aria-hidden="true">&laquo;</span>
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumbers"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="setPage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage + 1)"
+                          aria-label="Next"
+                        >
+                          <span aria-hidden="true">&raquo;</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-lg-40" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Branch List</h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body" style="overflow: scroll">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <!-- <div class="card-header">
+          <h5 class="mb-0">
+            {{ selectedBranchId ? "Update Branch" : "Add Branch" }}
+          </h5>
+        </div> -->
+
+        <div class="card-body">
+          <form #branchForm="ngForm">
+            <div class="row">
+              <!-- Branch Name -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Branch Name *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.branchModel.branchName"
+                  name="branchName"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Branch Code -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Branch Code *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.branchModel.branchCode"
+                  name="branchCode"
+                  class="form-control"
+                />
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Company Name</label>
+                <select
+                  data-placeholder="--Select--"
+                  name="companyId"
+                  id="companyId"
+                  class="form-control"
+                >
+                  <option></option>
+                  <option [value]="1">Divine Pet Shop</option>
+                </select>
+              </div>
+
+              <!-- Contact Person -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Contact Person</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.branchModel.contactPerson"
+                  name="contactPerson"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Email -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Email *</label>
+                <input
+                  type="email"
+                  [(ngModel)]="service.branchModel.email"
+                  name="email"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Phone -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Phone *</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.branchModel.phone"
+                  name="phone"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Address -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Address</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.branchModel.address"
+                  name="address"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Status (Select2) -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Status</label>
+                <select
+                  id="isActive"
+                  name="isActive"
+                  class="form-control w-100"
+                >
+                  <option value="true">Active</option>
+                  <option value="false">Inactive</option>
+                </select>
+              </div>
+
+              <!-- Is Head Office (Checkbox) -->
+              <div class="col-md-6 mb-3 d-flex align-items-center pt-4">
+                <div class="form-check">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="service.branchModel.isHeadOffice"
+                    name="isHeadOffice"
+                    class="form-check-input"
+                    id="isHeadOfficeCheck"
+                  />
+                  <label class="form-check-label" for="isHeadOfficeCheck">
+                    Is Head Office
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="flex-wrap gap-2 d-flex mt-4">
+              <button
+                type="button"
+                class="btn btn-primary w-48"
+                (click)="saveBranch()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                {{ selectedBranchId ? updateData : saveData }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-danger w-48"
+                (click)="reset()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

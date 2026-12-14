@@ -1,0 +1,409 @@
+<app-header></app-header>
+
+<div class="bread">
+  <div class="container">
+    <div class="breadcrumb-outer">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="#">Home</a></li>
+          <li class="breadcrumb-item"><a href="#">Shop</a></li>
+          <li class="breadcrumb-item"><a href="#"> {{ product.petTypeName }}</a></li>
+          <li class="breadcrumb-item"><a href="#"> {{ product.categoryName }}</a></li>
+
+          <li class="breadcrumb-item active" aria-current="page">
+            {{ product.productName }}
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<section class="page-shop-details p-t-32 p-b-60">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-8">
+        <div class="product-single-img-wrap">
+          <div class="product-single-img text-center">
+            <div class="main-product-image-template2">
+              <!-- Pure Hover Zoom Implementation -->
+              <div
+                class="full-image zoom-container"
+                (mousemove)="onMouseMove($event)"
+                (mouseleave)="onMouseLeave($event)"
+              >
+                <!-- <img
+                  class="product-image zoom-img"
+                  [src]="mainImageSrc"
+                  alt="Main Product"
+                /> -->
+                <img
+                  class="product-image zoom-img"
+                  [src]="apiBaseUrlForProduct + '/' + product.productImage"
+                  alt=""
+                />
+              </div>
+
+              <!-- Dynamic Thumbnail Splide Carousel (*ngFor) -->
+              <div
+                *ngIf="productImages && productImages.length > 0"
+                id="product-thumb-splide"
+                class="splide single-splide-thumb"
+              >
+                <div class="splide__track">
+                  <ul class="splide__list">
+                    <li
+                      class="splide__slide"
+                      *ngFor="let img of productImages; let i = index"
+                    >
+                      <img
+                        [src]="img"
+                        [alt]="'Thumbnail ' + (i + 1)"
+                        (click)="changeImage(img)"
+                        style="cursor: pointer; width: 100%"
+                      />
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="product-single-content">
+          <h3 class="product-single-title mb-3">
+            {{ product.productName }}
+          </h3>
+          <span class="d-inline-block mb-2">
+            Category : {{ product.categoryName }}
+          </span>
+
+          <p class="mb-1">Brand : {{ product.brandName }}</p>
+          <p class="mb-1">Pet Type : {{ product.petTypeName }}</p>
+          <p class="mb-1">Product Type : {{ product.productTypeName }}</p>
+
+          <h3 *ngIf="product.salesPrice" class="product-single-price">
+            Rs {{ product.salesPrice }}
+          </h3>
+
+          <div
+            class="badge m-0"
+            [ngClass]="
+              product.availableQty > 0 ? 'text-bg-success ' : 'text-bg-danger'
+            "
+          >
+            {{
+              product.availableQty > 0
+                ?  "In Stock (" + product.availableQty + ")"
+                : "Out of Stock"
+            }}
+          </div>
+          <div class="outer d-flex mt-4 gap-4 align-items-center">
+            <div class="quantity">
+              <!-- Minus Button -->
+              <div
+                class="quantity-button minus"
+                [class.disabled]="
+                  quantity <= 1 ||
+                  !product?.availableQty ||
+                  product.availableQty <= 0
+                "
+                (click)="decrease()"
+              >
+                -
+              </div>
+
+              <!-- Quantity Input -->
+              <input
+                type="text"
+                class="qtyText"
+                [(ngModel)]="quantity"
+                readonly
+                [disabled]="!product?.availableQty || product.availableQty <= 0"
+              />
+
+              <!-- Plus Button -->
+              <div
+                class="quantity-button plus"
+                [class.disabled]="
+                  quantity >= maxQty ||
+                  !product?.availableQty ||
+                  product.availableQty <= 0
+                "
+                (click)="increase()"
+              >
+                +
+              </div>
+            </div>
+          </div>
+
+          <div class="btns-groups d-flex gap-3 m-t-24">
+            <button
+              class="btn btn-outline-dark w-100 mb-3"
+              (click)="createCart()"
+              [disabled]="product?.availableQty <= 0 || isSubmitting"
+              [ngClass]="{
+                'bg-light': (product?.availableQty ?? 0) <= 0 || isSubmitting,
+              }"
+            >
+              <!-- Loading Spinner -->
+              <span
+                *ngIf="isSubmitting"
+                class="spinner-border spinner-border-sm me-1"
+                role="status"
+                aria-hidden="true"
+              ></span>
+
+              <!-- Button Text -->
+              {{ isSubmitting ? "Adding..." : "Add To Cart" }}
+            </button>
+
+            <a [routerLink]="['/shop/checkout']" class="btn btn-primary w-100">
+              Buy It Mow
+            </a>
+          </div>
+          <div class="social-share m-t-12">
+            <h5 class="social-share-title mb-0">Share on</h5>
+            <div class="social-share-icons">
+              <a
+                href="https://wa.me/?text=https://yourwebsite.com/current-page"
+                target="_blank"
+              >
+                <i class="ri-whatsapp-line"></i>
+              </a>
+
+              <a
+                href="viber://forward?text=https://yourwebsite.com/current-page"
+              >
+                <i class="fa-brands fa-viber"></i>
+              </a>
+
+              <a
+                href="https://www.facebook.com/sharer/sharer.php?u=https://yourwebsite.com/current-page"
+                target="_blank"
+              >
+                <i class="ri-facebook-box-line"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs-container m-t-40">
+      <!-- Tab Headers -->
+      <div class="tabs-header">
+        <button
+          class="tab-btn"
+          [class.active]="activeTab === 'description'"
+          (click)="selectTab('description')"
+        >
+          Description
+        </button>
+
+        <button
+          class="tab-btn"
+          [class.active]="activeTab === 'review'"
+          (click)="selectTab('review')"
+        >
+          Review (1)
+        </button>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content">
+        <!-- Description Content -->
+        <div *ngIf="activeTab === 'description'" class="content-panel">
+          <div [innerHTML]="product.description"></div>
+        </div>
+
+        <!-- Review Content -->
+        <div *ngIf="activeTab === 'review'" class="content-panel">
+          <div class="reviews-container">
+            <!-- Reviews List -->
+            <div class="reviews-list">
+              <!-- Single Review Item -->
+              <div class="review-item" *ngFor="let item of ProductReviewList">
+                <div class="avatar">
+                  <i class="ri-user-fill"></i>
+                </div>
+                <div class="review-content">
+                  <div class="stars">
+                    {{ getStars(item.rating) }} ( {{ item.rating }} )
+                  </div>
+                  <div class="author-info">
+                    <span class="author-name">{{ item.customerName }}</span>
+                    <span class="review-date">{{
+                      item.createdDate | date: "MMM d, yyyy"
+                    }}</span>
+                  </div>
+                  <p class="review-title">
+                    {{ item.reviewTitle }}
+                  </p>
+                  <p class="review-text">
+                    {{ item.reviewText }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Add Review Form -->
+            <div class="review-outer">
+              <div
+                class="popup-toast popup-toast--comment"
+                *ngIf="showErrorRating"
+              >
+                <i class="ri-error-warning-line"></i>
+                <span>Rating is required.</span>
+              </div>
+              <div
+                class="popup-toast popup-toast--comment"
+                *ngIf="showErrorTitle"
+              >
+                <i class="ri-error-warning-line"></i>
+                <span>Title is required.</span>
+              </div>
+              <div
+                class="popup-toast popup-toast--comment"
+                *ngIf="showErrorText"
+              >
+                <i class="ri-error-warning-line"></i>
+                <span>Review is required.</span>
+              </div>
+
+              <div
+                class="popup-toast popup-toast--comment"
+                *ngIf="showAlreadyExist"
+              >
+                <i class="ri-error-warning-line"></i>
+                <span>You have already reviewed this product.</span>
+              </div>
+
+              <form action="" id="review-section">
+                <div class="add-review-form">
+                  <p class="form-note">
+                    Your email address will not be published. Required fields
+                    are marked <span class="required">*</span>
+                  </p>
+
+                  <!-- Interactive Rating Input -->
+                  <div class="rating-input">
+                    <p class="mt-2">
+                      Your rating <span class="required">*</span>
+                    </p>
+                    <div class="star-rating">
+                      <span
+                        *ngFor="let star of [1, 2, 3, 4, 5]"
+                        (click)="setRating(star)"
+                        [class.active]="
+                          star <= productReviewService.ProductReviewModel.rating
+                        "
+                      >
+                        ★
+                      </span>
+                    </div>
+                  </div>
+
+                  <form (submit)="$event.preventDefault()">
+                    <div class="row">
+                      <div class="col-md-6 mb-3">
+                        <input
+                          type="text"
+                          name="reviewTitle"
+                          placeholder="Title *"
+                          class="form-control-custom"
+                          [(ngModel)]="
+                            productReviewService.ProductReviewModel.reviewTitle
+                          "
+                        />
+                      </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                      <textarea
+                        name="reviewText"
+                        placeholder="Your review *"
+                        rows="6"
+                        class="form-control-custom"
+                        [(ngModel)]="
+                          productReviewService.ProductReviewModel.reviewText
+                        "
+                      ></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button
+                      type="button"
+                      class="btn-submit"
+                      [disabled]="isLoading"
+                      (click)="saveProductReview()"
+                    >
+                      {{ isLoading ? "Submitting..." : "Submit" }}
+                    </button>
+                  </form>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Products Section -->
+    <div class="row m-t-40">
+      @for (
+        product of relatedProducts | slice: 0 : 4;
+        track product.productId
+      ) {
+        <div class="col-md-4 col-lg-3">
+          <app-product-card
+            [product]="product"
+            [isHomePage]="false"
+            (addToCartClick)="openPopup($event)"
+          >
+          </app-product-card>
+        </div>
+      } @empty {
+        <div class="col-12 text-center">
+          <p>No related products found.</p>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+<app-footer></app-footer>
+<div class="popup-toast" style="top: 50%" *ngIf="showSuccessToast">
+  <i class="ri-checkbox-circle-fill"></i>
+  <span>Product added to cart successfully.</span>
+</div>
+
+<!-- Daraz Style Stock Limit Warning Modal -->
+<div class="daraz-modal-overlay" *ngIf="showStockWarningModal">
+  <div class="daraz-modal-content">
+    <button type="button" class="close-btn" (click)="closeStockModal()">
+      &times;
+    </button>
+
+    <!-- Red Warning Box -->
+    <div class="alert-warning-box">
+      <i class="ri-error-warning-fill warning-icon"></i>
+      <span>{{ stockWarningMessage }}</span>
+    </div>
+
+    <!-- Modal Body Text -->
+    <div class="modal-body-text">
+      <p>There is no item added to cart.</p>
+    </div>
+
+    <!-- Action Button -->
+    <div class="modal-footer-btn text-center">
+      <button
+        class="btn btn-outline-danger continue-btn"
+        (click)="closeStockModal()"
+      >
+        CONTINUE SHOPPING
+      </button>
+    </div>
+  </div>
+</div>

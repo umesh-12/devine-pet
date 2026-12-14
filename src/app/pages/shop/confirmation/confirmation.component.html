@@ -1,0 +1,116 @@
+<app-header></app-header>
+
+<div class="success-page m-t-16 m-b-40">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <div class="success-content">
+          <!-- Success Icon -->
+          <div class="mb-4">
+            <i
+              class="ri-checkbox-circle-fill text-success"
+              style="font-size: 80px"
+            ></i>
+          </div>
+
+          <!-- Title -->
+          <h2 class="fw-bold text-success">Thank You for Your Order!</h2>
+
+          <!-- Message -->
+          <p class="mt-3 text-muted">
+            {{ message }}
+          </p>
+
+          <p class="text-muted">
+            Your order has been received and is now being processed.
+          </p>
+
+          <!-- Order Details -->
+          <div class="card border-0 shadow-sm my-4">
+            <div class="card-body">
+              <h4 class="mb-3">Order Details</h4>
+
+              <!-- Order ID -->
+              <!-- <p class="mb-2">
+                <strong>Order ID:</strong>
+                #{{ orderId }}
+              </p> -->
+
+              <!-- Order Number -->
+              <p class="mb-2">
+                <strong>Order Number:</strong>
+                {{ orderNumber }}
+              </p>
+
+              <!-- Order Status -->
+              <p class="mb-2">
+                <strong>Order Status:</strong>
+
+                <span class="badge bg-success ms-2" *ngIf="orderStatus === 2">
+                  Confirmed
+                </span>
+
+                <span
+                  class="badge bg-warning text-dark ms-2"
+                  *ngIf="orderStatus !== 2"
+                >
+                  {{ orderStatus }}
+                </span>
+              </p>
+
+              <!-- Payment Status -->
+              <p class="mb-2">
+                <strong>Payment Status:</strong>
+
+                <span
+                  class="badge bg-warning text-dark ms-2"
+                  *ngIf="paymentStatus === 1"
+                >
+                  Pending
+                </span>
+
+                <span class="badge bg-success ms-2" *ngIf="paymentStatus !== 1">
+                  {{ paymentStatus }}
+                </span>
+              </p>
+
+              <!-- Transaction Reference -->
+              <p class="mb-2">
+                <strong>Transaction Reference:</strong>
+                {{ transactionReference }}
+              </p>
+
+              <!-- Total Amount -->
+              <p class="mb-0">
+                <strong>Total Amount:</strong>
+                Rs. {{ totalAmount | number: "1.2-2" }}
+              </p>
+            </div>
+          </div>
+
+          <!-- COD Message -->
+
+            <h3 class="fw-bold mb-2">Cash on Delivery</h3>
+
+            <p class="text-muted">
+              Please keep the exact amount ready when your order is delivered.
+            </p>
+
+
+          <!-- Buttons -->
+          <div class="mt-4">
+            <a routerLink="/orders" class="btn btn-primary me-2">
+              View My Orders
+            </a>
+
+            <a routerLink="/home" class="btn btn-outline-dark">
+              Continue Shopping
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

@@ -1,0 +1,259 @@
+<div class="body-layout admin">
+  <div class="row">
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <!-- <div class="btn-wrap-custom mb-4">
+          <button class="btn btn-primary btn-sm">Add Product Batch</button>
+        </div> -->
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Stock List</h3>
+        </div>
+
+        <form action="" #stockForm="ngForm">
+          <div class="row">
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Branch</label>
+
+              <select
+                data-placeholder="--Select Branch--"
+                name="branchId"
+                id="branchId"
+                class="form-control select2"
+              >
+                <option></option>
+
+                <option *ngFor="let item of branchList" [value]="item.branchId">
+                  {{ item.branchName }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Fiscal Year</label>
+
+              <select
+                data-placeholder="--Select Fiscal Year--"
+                name="fiscalYearId"
+                id="fiscalYearId"
+                class="form-control select2"
+              >
+                <option></option>
+
+                <option
+                  *ngFor="let item of fiscalYearList"
+                  [value]="item.fiscalYearId"
+                >
+                  {{ item.fiscalYear }}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Product</label>
+
+              <select
+                data-placeholder="--Select Product--"
+                name="productId"
+                id="productId"
+                class="form-control select2"
+              >
+                <option></option>
+
+                <option
+                  *ngFor="let item of allProducts"
+                  [value]="item.productId"
+                >
+                  {{ item.productName }}
+                </option>
+              </select>
+            </div>
+
+            <!-- <div class="col-md-3 mb-3">
+              <label class="form-label">Product Variant</label>
+
+              <select
+                data-placeholder="--Select Product Variant--"
+                name="productVariantId"
+                id="productVariantId"
+                class="form-control select2"
+              >
+                <option></option>
+
+                <option
+                  *ngFor="let item of productVariantList"
+                  [value]="item.productVariantId"
+                >
+
+                </option>
+              </select>
+            </div>
+            -->
+
+            <div class="col-md-3 mb-3">
+              <label class="form-label">Product Batch</label>
+
+              <select
+                data-placeholder="--Select Product--"
+                name="productBatchId"
+                id="productBatchId"
+                class="form-control select2"
+              >
+                <option></option>
+
+                <option
+                  *ngFor="let item of productBatchList"
+                  [value]="item.productId"
+                >
+                  {{ item.productName }}
+                </option>
+              </select>
+            </div>
+            <div class="mb-3 d-flex justify-content-end">
+              <button
+                class="btn btn-sm btn-primary me-2"
+                (click)="getCurrentStockList()"
+              >
+                Filter
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="card-body px-0">
+          <div class="d-flex justify-content-end">
+            <input
+              type="text"
+              class="search-input form-control m-b-16"
+              style="width: 250px"
+              placeholder="Search Stock..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearch($event)"
+            />
+          </div>
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-54">
+                  <table class="table" style="width: 150%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 70px">S.N.</th>
+                        <th>Branch Name</th>
+                        <th>Fiscal Year</th>
+                        <th>Product Name</th>
+                        <th>Product Code</th>
+                        <th>Batch No</th>
+                        <th>Manufacture Date</th>
+                        <th>Expiry Date</th>
+                        <th>Inward Qty</th>
+                        <th>Outward Qty</th>
+                        <th>Balance Qty</th>
+                        <th>Transaction Type</th>
+                        <th>Transaction Date</th>
+                        <th
+                          style="
+                            width: 150px;
+                            text-align: right;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedStock; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * stockPerPage + i + 1 }}
+                        </td>
+                        <td class="text-center">{{ item.branchName }}</td>
+                        <td class="text-center">{{ item.fiscalYear }}</td>
+                        <td class="text-center">{{ item.productName }}</td>
+                        <td class="text-center">{{ item.productCode }}</td>
+                        <td class="text-center">{{ item.batchNo }}</td>
+                        <td class="text-center">
+                          {{ item.manufactureDate | date: "yyyy-MM-dd" }}
+                        </td>
+                        <td class="text-center">
+                          {{ item.expiryDate | date: "yyyy-MM-dd" }}
+                        </td>
+                        <td class="text-center">{{ item.inwardQty }}</td>
+                        <td class="text-center">{{ item.outwardQty }}</td>
+                        <td class="text-center">{{ item.balanceQty }}</td>
+                        <td class="text-center">{{ item.transactionType }}</td>
+                        <td class="text-center">
+                          {{ item.transactionDate | date: "yyyy-MM-dd" }}
+                        </td>
+                      </tr>
+                      <tr *ngIf="filteredStockList.length === 0">
+                        <td colspan="13" class="text-center text-muted py-3">
+                          No stock records found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filteredStockList.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * stockPerPage + 1 }} to
+                    {{
+                      currentPage * stockPerPage > filteredStockList.length
+                        ? filteredStockList.length
+                        : currentPage * stockPerPage
+                    }}
+                    of {{ filteredStockList.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage - 1)"
+                        >
+                          &laquo;
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        *ngFor="let page of getPagesArray()"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="changePage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="changePage(currentPage + 1)"
+                        >
+                          &raquo;
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Modal -->

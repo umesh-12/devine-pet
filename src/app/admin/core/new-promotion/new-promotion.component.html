@@ -1,0 +1,184 @@
+<div class="body-layout admin">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-12 mb-4">
+        <div class="card shadow-sm">
+          <!-- Header & Search -->
+          <button class="btn btn-primary btn-sm">Add Product Batch</button>
+        </div>
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">New Promotion List</h3>
+
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search batch, product..."
+          />
+        </div>
+
+        <div class="card-body">
+          <div class="card-table">
+            <div class="table__wrapper table__wrapper-70">
+              <div class="table-responsive">
+                <table class="table" style="width: 100%">
+                  <thead class="table__head">
+                    <tr>
+                      <th style="width: 60px">S.N.</th>
+                      <th>Title</th>
+                      <th>Discount</th>
+                      <th>Start Date</th>
+                      <th>End Date</th>
+                      <th>Status</th>
+                      <th style="width: 120px" class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="table__body">
+                    <!-- Data उपलब्ध हुँदा loop हुने section -->
+                    <ng-container
+                      *ngIf="
+                        promotionList && promotionList.length > 0;
+                        else noData
+                      "
+                    >
+                      <tr *ngFor="let item of promotionList; let i = index">
+                        <td>{{ i + 1 }}</td>
+                        <td class="text-center">
+                          <strong>{{ item.promotionTitle }}</strong>
+                          <br />
+                          <small class="text-muted">{{
+                            item.promotionName
+                          }}</small>
+                        </td>
+                        <td class="text-center">
+                          <span class="badge bg-info">
+                            {{ item.discountValue
+                            }}{{
+                              item.discountType === "PERCENT" ? "%" : " Flat"
+                            }}
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          {{ item.startDate | date: "yyyy-MM-dd HH:mm" }}
+                        </td>
+                        <td class="text-center">
+                          {{ item.endDate | date: "yyyy-MM-dd HH:mm" }}
+                        </td>
+                        <td class="text-center">
+                          <span
+                            [class]="
+                              item.isActive
+                                ? 'badge bg-success'
+                                : 'badge bg-danger'
+                            "
+                          >
+                            {{ item.isActive ? "Active" : "Inactive" }}
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <button
+                            class="btn btn-sm btn-primary me-1"
+                            (click)="openPopup(item.promotionId)"
+                          >
+                            Edit
+                          </button>
+                          <button class="btn btn-sm btn-danger">Delete</button>
+                        </td>
+                      </tr>
+                    </ng-container>
+
+                    <!-- Data नहुँदा देखिने Message -->
+                    <ng-template #noData>
+                      <tr>
+                        <td colspan="7" class="text-center">
+                          No data available
+                        </td>
+                      </tr>
+                    </ng-template>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <!-- Pagination Footer -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-520" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Edit Promotion</h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body">
+    <form action="">
+      <form #promotionForm="ngForm">
+        <!-- Promotion Name -->
+        <div class="mb-3">
+          <label>Promotion Name</label>
+          <input
+            type="text"
+            class="form-control"
+            name="promotionName"
+            [(ngModel)]="service.newPromotionModel.promotionName"
+            required
+          />
+        </div>
+
+        <!-- Discount Type -->
+        <div class="mb-3">
+          <label>Discount Type</label>
+          <select
+            class="form-control"
+            name="discountType"
+            [(ngModel)]="service.newPromotionModel.discountType"
+          >
+            <option value="PERCENT">PERCENT</option>
+            <option value="FLAT">FLAT</option>
+          </select>
+        </div>
+
+        <!-- Discount Value -->
+        <div class="mb-3">
+          <label>Discount Value</label>
+          <input
+            type="number"
+            class="form-control"
+            name="discountValue"
+            [(ngModel)]="service.newPromotionModel.discountValue"
+          />
+        </div>
+
+        <!-- Start Date -->
+        <div class="mb-3">
+          <label>Start Date</label>
+          <input
+            type="date"
+            class="form-control"
+            name="startDate"
+            [(ngModel)]="service.newPromotionModel.startDate"
+          />
+        </div>
+
+        <!-- Display on Home (Checkbox) -->
+        <div class="form-check mb-3">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            name="displayOnHome"
+            [(ngModel)]="service.newPromotionModel.displayOnHome"
+          />
+          <label class="form-check-label">Display On Home</label>
+        </div>
+
+        <!-- <button type="submit" class="btn btn-success" (click)="updatePromotion()">Update Promotion</button> -->
+      </form>
+    </form>
+  </div>
+  <div class="popup-footer"></div>
+</div>

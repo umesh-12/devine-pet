@@ -1,0 +1,54 @@
+<div class="dashboard">
+    <!-- <div class="dashboard__profile card profile-card">
+        <div class="card-body profile-card__body">
+            <div class="profile-card__avatar">
+                <img src="dist/images/avatar-3.jpg" alt="" />
+            </div>
+            <div class="profile-card__name"> {{ userData?.username }}</div>
+            <div class="profile-card__email">
+                <a href="mailto:dhanakkhatiwada@gmail.com">
+                    {{ userData?.email }}
+                </a>
+            </div>
+            <div class="profile-card__edit">
+                 <a class="btn btn-primary btn-sm" href="">Edit Profile</a>
+            </div>
+        </div>
+    </div> -->
+    <div class="dashboard__address card address-card address-card--featured">
+        <!-- <div class="address-card__badge"><strong>Address</strong> </div> -->
+        <div class="address-card__body">
+            <!-- <div class="address-card__row mb-3">
+                <div class="address-card__row-title"><strong>Address</strong> </div>
+                <div class="address-card__row-content">
+                    Mid Baneshwor , Kathmandu, Nepal
+                </div>
+            </div> -->
+
+            <div class="address-card__row mb-3">
+                <div class="address-card__row-title"><strong>Name</strong> </div>
+                <div class="address-card__row-content">
+                    {{ userData?.fullName }}
+                </div>
+            </div>
+            <div class="address-card__row mb-3">
+                <div class="address-card__row-title"><strong>Phone Number</strong> </div>
+                <div class="address-card__row-content">
+                    {{ userData?.phone }}
+                </div>
+            </div>
+            <div class="address-card__row mb-3">
+                <div class="address-card__row-title"><strong>Email Address</strong> </div>
+                <div class="address-card__row-content">
+                    <a href="mailto:dhanakkhatiwada@gmail.com">
+                        {{ userData?.email }}
+                    </a>
+                </div>
+            </div>
+            <!-- <div class="address-card__footer m-t-20">
+                <a href="" class="btnLink">Edit Address</a>
+            </div> -->
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,41 @@
+<section class="gallery d-none">
+  <!-- logo-carousel.liquid -->
+
+  <div class="container">
+    <div class="grid grid--5">
+      <!-- Dynamic Loop Using *ngFor -->
+      <div class="grid-item" *ngFor="let item of galleryImages">
+        <a
+          [href]="item.image"
+          data-lightbox="gallery"
+          [attr.data-title]="item.alt || 'Gallery Image'"
+          style="display: block"
+        >
+          <div class="logo-image hover-image image-noefect">
+            <div class="logo_media">
+              <!-- href मा item.image राखियो ताकी Lightbox मा ठूलो फोटो खुलियोस् -->
+
+              <img [src]="item.image" [alt]="item.alt || 'Gallery Image'" />
+            </div>
+            <div class="logo-image-hover">
+              <div class="logo-icon-hover">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                >
+                  <path
+                    d="M14 8H8V14H6V8H0V6H6V0H8V6H14V8Z"
+                    fill="black"
+                  ></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

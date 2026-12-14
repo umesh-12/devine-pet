@@ -1,0 +1,125 @@
+<app-header></app-header>
+<!-- Start Main Content -->
+    <main class="privacy-policy-page">
+      <section class="privacy-policy-hero" aria-labelledby="privacy-policy-title">
+        <div class="container">
+          <nav class="privacy-policy-breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Privacy Policy</span>
+          </nav>
+          <h1 id="privacy-policy-title">Privacy Policy</h1>
+          <p>How we collect, use, protect, and manage your personal information.</p>
+        </div>
+      </section>
+
+      <section class="privacy-policy-content" aria-label="Privacy policy details">
+        <div class="container">
+          <div class="privacy-policy-layout">
+            <aside class="privacy-policy-sidebar" aria-label="On this page">
+              <p class="privacy-policy-sidebar-label">On this page</p>
+              <nav>
+                <a href="#commitment" (click)="scrollToSection($event, 'commitment')">Our commitment</a>
+                <a href="#information" (click)="scrollToSection($event, 'information')">Information we collect</a>
+                <a href="#usage" (click)="scrollToSection($event, 'usage')">How we use information</a>
+                <a href="#sharing" (click)="scrollToSection($event, 'sharing')">Sharing information</a>
+                <a href="#rights" (click)="scrollToSection($event, 'rights')">Your privacy rights</a>
+                <a href="#contact" (click)="scrollToSection($event, 'contact')">Contact us</a>
+              </nav>
+              <div class="privacy-policy-updated">
+                <span>Last updated</span>
+                <strong>November 20, 2026</strong>
+              </div>
+            </aside>
+
+            <div class="privacy-policy-main">
+              <article class="cs_terms_article">
+                <h2 id="commitment" class="cs_terms_title cs_fs_28 cs_semibold">Our Commitment to Privacy</h2>
+                <p>Divine Veterinary Clinic (“we,” “us,” or “our”) respects your privacy. This policy explains how we collect, use, share, and protect your personal information when you visit our website, contact us, request an appointment, or receive veterinary care from us.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 id="information" class="cs_terms_title cs_fs_28 cs_semibold">Information We Collect</h2>
+                <div class="cs_privacy_cards">
+                  <div class="cs_privacy_card">
+                    <h3 class="cs_privacy_card_title cs_fs_22 cs_medium">Your Contact Details</h3>
+                    <p>Your name, phone number, email address, and other details you provide when contacting the clinic or requesting an appointment.</p>
+                  </div>
+                  <div class="cs_privacy_card">
+                    <h3 class="cs_privacy_card_title cs_fs_22 cs_medium">Pet &amp; Appointment Details</h3>
+                    <p>Your pet’s name and information you share about their health, care needs, and appointments.</p>
+                  </div>
+                  <div class="cs_privacy_card">
+                    <h3 class="cs_privacy_card_title cs_fs_22 cs_medium">Website &amp; Service Information</h3>
+                    <p>Basic technical and usage information, and payment details when needed to process a payment for our services.</p>
+                  </div>
+                </div>
+              </article>
+              <article class="cs_terms_article">
+                <h2 id="usage" class="cs_terms_title cs_fs_28 cs_semibold">How We Use Your Information</h2>
+                <p>We use your information to:</p>
+                <ul class="cs_terms_list cs_mp_0">
+                  <li>Arrange appointments and provide veterinary care for your pet.</li>
+                  <li>Respond to your questions and communicate with you about appointments or care.</li>
+                  <li>Operate, maintain, and improve our website and services.</li>
+                  <li>Protect our clinic, clients, and website, and meet applicable legal requirements.</li>
+                </ul>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">Cookies &amp; Tracking Technologies</h2>
+                <p>Our website may use cookies or similar technologies to support its operation and understand how visitors use it. You can manage cookies through your browser settings. Disabling them may affect some website features.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 id="sharing" class="cs_terms_title cs_fs_28 cs_semibold">Sharing Your Information</h2>
+                <p>We do not sell your personal information. We may share it only when needed to provide our services or meet our obligations, such as with:</p>
+                <ul class="cs_terms_list cs_mp_0">
+                  <li><strong>Clinic personnel</strong> involved in arranging or providing care for your pet.</li>
+                  <li><strong>Service providers</strong> that support our website, communications, or payment processing.</li>
+                  <li><strong>Authorities or other parties</strong> when disclosure is required by law or necessary to protect rights and safety.</li>
+                </ul>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">How We Protect Your Data</h2>
+                <p>We take reasonable steps to protect personal information from unauthorized access, loss, or misuse. No method of storing or sending information online is completely secure, so please avoid sending sensitive payment details through general contact forms.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 id="rights" class="cs_terms_title cs_fs_28 cs_semibold">Your Privacy Rights</h2>
+                <p>Depending on the laws that apply to you, you may be able to:</p>
+                <ul class="cs_terms_list cs_mp_0">
+                  <li>Request access to or correction of your personal information.</li>
+                  <li>Request deletion of your information, subject to legal and record-keeping requirements.</li>
+                  <li>Ask questions about how your information is used.</li>
+                </ul>
+                <p>To make a request, contact us using the details below.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">Data Retention</h2>
+                <p>We keep personal information only for as long as reasonably necessary to provide care, maintain relevant clinic records, and meet our legal obligations. Retention periods may vary depending on the type of information and applicable requirements.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">Children’s Privacy</h2>
+                <p>If you are under the age of majority where you live, please ask a parent or guardian to contact us or provide personal information on your behalf. A parent or guardian who has a question about a minor’s information may contact the clinic.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">International Data Transfers</h2>
+                <p>If we transfer personal information outside Nepal, we will take steps to handle it in accordance with applicable requirements and protect it appropriately.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 class="cs_terms_title cs_fs_28 cs_semibold">Changes to This Privacy Policy</h2>
+                <p>We may update this policy to reflect changes in our practices or legal requirements. We will update the date at the top of this page when changes are made. Please review this page periodically.</p>
+              </article>
+              <article class="cs_terms_article">
+                <h2 id="contact" class="cs_terms_title cs_fs_28 cs_semibold">Contact Information</h2>
+                <p>If you have questions about this policy or your personal information, contact Divine Veterinary Clinic:</p>
+                <ul class="cs_terms_contact cs_mp_0">
+                  <li><span>Address:</span> Sinamangal, Kathmandu, Nepal</li>
+                  <li><span>Phone:</span> <a href="tel:+9779841986181">984-1986181</a>, <a href="tel:+9779841333534">984-1333534</a></li>
+                  <li><span>Email:</span> <a href="mailto:divineveterinary@gmail.com">divineveterinary&#64;gmail.com</a></li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+<app-footer></app-footer>
+    <!-- End Main Content -->

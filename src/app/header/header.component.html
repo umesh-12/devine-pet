@@ -1,0 +1,668 @@
+<div class="th-menu-wrapper">
+  <div class="th-menu-area text-center">
+    <button class="th-menu-toggle"><i class="fa-solid fa-xmark"></i></button>
+
+    <div class="th-mobile-menu">
+      <ul>
+        <li
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <a routerLink="">Home</a>
+        </li>
+
+        <li class="th-item-has-children" routerLinkActive="active">
+          <a>Shop</a>
+          <ul class="sub-menu">
+            <li
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: true }"
+            >
+              <a routerLink="/shop/categories">All</a>
+            </li>
+            <li *ngFor="let item of categoryList" routerLinkActive="active">
+              <a
+                routerLink="/shop/categories"
+                [queryParams]="{ id: item.categoryId }"
+              >
+                {{ item.categoryName }}
+              </a>
+            </li>
+          </ul>
+        </li>
+        <li routerLinkActive="active">
+          <a
+            routerLink="/shop/categories"
+            [queryParams]="{ id: dogFoodCategory?.categoryId }"
+            >Dog Food</a
+          >
+        </li>
+        <li routerLinkActive="active">
+          <a
+            routerLink="/shop/categories"
+            [queryParams]="{ id: catFoodCategory?.categoryId }"
+            >Cat Food</a
+          >
+        </li>
+
+        <li routerLinkActive="active">
+          <a routerLink="/contact">Contact Us</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<header class="header-3" [ngClass]="{ sticky: isSticky }">
+  <div class="container">
+    <div class="row">
+      <div
+        class="col-12 col-xl-2 col-lg-2 text-sm-center head-logo logo-align-left"
+      >
+        <!-- header-logo.liquid -->
+
+        <a href="/" class="header__heading-link link link--text focus-inset">
+          <img src="../../assets/images/logo.png" width="180px" />
+        </a>
+      </div>
+      <div class="col-xl-10 col-lg-10">
+        <div
+          class="row justify-content-end flex-lg-column flex-xl-row align-items-xl-center pb-lg-3 align-items-lg-end"
+        >
+          <div class="col-xl-7 col-lg-12">
+            <menu class="menu d-none d-lg-block">
+              <div class="d-flex align-items-center justify-content-end">
+                <nav class="main-menu d-none d-lg-inline-block">
+                  <ul>
+                    <li
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: true }"
+                    >
+                      <a routerLink="">Home</a>
+                    </li>
+
+                    <li
+                      class="menu-item-has-children"
+                      routerLinkActive="active"
+                    >
+                      <a style="cursor: pointer">Shop</a>
+                      <ul class="sub-menu">
+                        <li
+                          routerLinkActive="active"
+                          [routerLinkActiveOptions]="{ exact: true }"
+                        >
+                          <a routerLink="/shop/categories">All</a>
+                        </li>
+                        <li
+                          *ngFor="let item of categoryList"
+                          routerLinkActive="active"
+                        >
+                          <a
+                            routerLink="/shop/categories"
+                            [queryParams]="{ id: item.categoryId }"
+                          >
+                            {{ item.categoryName }}
+                          </a>
+                        </li>
+                      </ul>
+                    </li>
+
+                    <!-- Dynamic Dog Food Link -->
+                    <li routerLinkActive="active">
+                      <a
+                        routerLink="/shop/categories"
+                        [queryParams]="{ id: dogFoodCategory?.categoryId }"
+                        >Dog Food</a
+                      >
+                    </li>
+
+                    <!-- Dynamic Dog Treats Link -->
+                    <!-- <li routerLinkActive="active">
+                  <a
+                    routerLink="/shop/categories"
+                    [queryParams]="{ id: dogTreatsCategory?.categoryId }"
+                    >Dog Treats</a
+                  >
+                </li> -->
+
+                    <!-- Dynamic Cat Food Link -->
+                    <li routerLinkActive="active">
+                      <a
+                        routerLink="/shop/categories"
+                        [queryParams]="{ id: catFoodCategory?.categoryId }"
+                        >Cat Food</a
+                      >
+                    </li>
+
+                    <!-- Dynamic Cat Treats Link (Fixed category binding) -->
+                    <!-- <li routerLinkActive="active">
+                      <a
+                        routerLink="/shop/categories"
+                        [queryParams]="{ id: catTreatsCategory?.categoryId }"
+                        >Cat Treats</a
+                      >
+                    </li> -->
+
+                    <li routerLinkActive="active">
+                      <a routerLink="/contact">Contact Us</a>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </menu>
+          </div>
+          <div
+            class="col-xl-5 col-lg-12 d-flex justify-content-end align-items-center gap-lg-3 gap-2"
+          >
+            <button
+              class="btn btn-secondary border-radius-30 appoint-btn appoint-btn-sm d-md-none"
+              (click)="openAppointPopup()"
+            >
+              Book Appointment
+            </button>
+
+            <button
+              class="btn btn-secondary border-radius-30 appoint-btn appoint-btn-370 d-none"
+              (click)="openAppointPopup()"
+            >
+              Appointment
+            </button>
+
+            <div class="header-sign">
+              <a
+                *ngIf="!isLogin"
+                routerLink="/login"
+                class="show_login btn-outline-primary border-radius-30 btn-sm"
+                type="button"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="20"
+                  viewBox="0 0 16 20"
+                  fill="none"
+                  data-icon="user"
+                  class="icon icon-user"
+                >
+                  <path
+                    d="M12 5C12 7.20914 10.2091 9 8 9C5.79086 9 4 7.20914 4 5C4 2.79086 5.79086 1 8 1C10.2091 1 12 2.79086 12 5Z"
+                    stroke="black"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                  <path
+                    d="M8 12C4.13401 12 1 15.134 1 19H15C15 15.134 11.866 12 8 12Z"
+                    stroke="black"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+                Login
+              </a>
+
+              <div *ngIf="isLogin" ngbDropdown class="d-inline-block">
+                <button
+                  class="btn btn-login btn-outline-primary d-flex align-items-center gap-1"
+                  ngbDropdownToggle
+                >
+                  <i class="ri-user-line"></i>
+                  {{ userData?.username }}
+                </button>
+
+                <div ngbDropdownMenu>
+                  <button ngbDropdownItem routerLink="/myProfile">
+                    <i class="ri-user-line me-2"></i>
+                    My Profile
+                  </button>
+
+                  <button ngbDropdownItem routerLink="/orders">
+                    <i class="ri-shopping-bag-line me-2"></i>
+                    My Orders
+                  </button>
+
+                  <hr class="dropdown-divider" />
+
+                  <button
+                    ngbDropdownItem
+                    (click)="logout()"
+                    class="text-danger"
+                  >
+                    <i class="ri-logout-box-r-line me-2"></i>
+                    Logout
+                  </button>
+                </div>
+              </div>
+
+              <div class="mini-acount" style="display: none">
+                <p>
+                  <a href="/account/login" class="site-header__link">Sign in</a>
+                </p>
+                <p><a href="/account/register" title="Register">Register</a></p>
+                <!-- <p>
+              <a routerLink="/shop/wishlist" title="Wishlist"
+                >Wishlist (<span class="js-wishlist-count">2</span>)</a
+              >
+            </p>
+            <p>
+              <a
+                href="/pages/compare"
+                class="site-header__compare"
+                title="Compare"
+              >
+                Compare (<span class="js-compare-count text-center">3</span>)
+              </a>
+            </p> -->
+                <p><a href="/cart" title="Checkout">Checkout</a></p>
+              </div>
+            </div>
+            <!-- <div class="header-wishlist d-none d-md-block">
+           <a class="btn-wishlist" routerLink="/shop/wishlist"
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="icon icon-heart"
+              width="20"
+              height="18"
+              viewBox="0 0 20 18"
+              fill="none"
+            >
+              <path
+                d="M2.31802 2.31802C0.56066 4.07538 0.56066 6.92462 2.31802 8.68198L10.0001 16.364L17.682 8.68198C19.4393 6.92462 19.4393 4.07538 17.682 2.31802C15.9246 0.56066 13.0754 0.56066 11.318 2.31802L10.0001 3.63609L8.68198 2.31802C6.92462 0.56066 4.07538 0.56066 2.31802 2.31802Z"
+                stroke="black"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              ></path></svg
+            ><span class="d-none">icon-heart</span>
+            <div class="cart-count-bubble">
+              <p class="num-wishlisted">2</p>
+            </div>
+          </a>
+        </div> -->
+
+            <div class="header-cart cart-btn" (click)="openCart()">
+              <div
+                class="header__icon header__icon--cart d-flex align-items-center link link--text focus-inset"
+                id="cart-icon-bubble"
+              >
+                <div class="position-relative">
+                  <svg
+                    class="icon icon-cart"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                  >
+                    <path
+                      d="M1 1H3L3.4 3M5 11H15L19 3H3.4M5 11L3.4 3M5 11L2.70711 13.2929C2.07714 13.9229 2.52331 15 3.41421 15H15M15 15C13.8954 15 13 15.8954 13 17C13 18.1046 13.8954 19 15 19C16.1046 19 17 18.1046 17 17C17 15.8954 16.1046 15 15 15ZM7 17C7 18.1046 6.10457 19 5 19C3.89543 19 3 18.1046 3 17C3 15.8954 3.89543 15 5 15C6.10457 15 7 15.8954 7 17Z"
+                      stroke="black"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+
+                  <div class="cart-count-bubble">
+                    <span *ngIf="cartCount > 0">{{ cartCount }}</span>
+                  </div>
+                </div>
+
+                <!-- <div class="totals">
+              <span class="total_price"
+                ><span class="money">$474.00</span></span
+              >
+            </div> -->
+              </div>
+            </div>
+            <div ngbDropdown class="d-inline-block notification-dropdown">
+              <button
+                type="button"
+                class="btn btn-user position-relative border-radius-30 border-0 d-none d-md-flex align-items-center"
+                style="
+                  border: none !important;
+                  gap: 0 !important;
+                  margin: 0 !important;
+                "
+                id="dropdown-notification"
+                ngbDropdownToggle
+              >
+                <i class="ri-notification-line" style="font-size: 22px"></i>
+                <!-- Unread Badge -->
+                <span
+                  *ngIf="unreadNotificationCount > 0"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="left: 60px !important"
+                >
+                  {{ unreadNotificationCount }}
+                </span>
+              </button>
+
+              <div
+                ngbDropdownMenu
+                aria-labelledby="dropdown-notification"
+                class="dropdown-menu-end notification-menu shadow-lg p-0"
+              >
+                <div
+                  class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light rounded-top"
+                >
+                  <h6 class="mb-0 fw-bold">Notifications</h6>
+                  <span class="badge bg-primary rounded-pill">
+                    {{ unreadNotificationCount }} Unread
+                  </span>
+                </div>
+
+                <!-- Notification List -->
+                <div
+                  class="notification-list"
+                  style="max-height: 300px; overflow-y: auto"
+                >
+                  <div
+                    *ngIf="notifications.length === 0"
+                    class="p-3 text-center text-muted"
+                  >
+                    <small>No notifications received yet.</small>
+                  </div>
+
+                  <a
+                    *ngFor="let item of notifications"
+                    ngbDropdownItem
+                    (click)="markAsRead(item.notificationId)"
+                    class="d-flex align-items-start p-3 border-bottom text-wrap notification-item"
+                    [ngClass]="{ 'bg-light fw-bold': !item.isRead }"
+                  >
+                    <div class="me-3 mt-1">
+                      <i
+                        class="fs-5"
+                        style="
+                          width: 30px;
+                          height: 30px;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          border-radius: 50%;
+                          background-color: #f0f0f0;
+                        "
+                        [ngClass]="{
+                          'ri-shopping-cart-line text-primary':
+                            item.notificationType === 1,
+                          'ri-truck-line text-success':
+                            item.notificationType === 2,
+                          'ri-error-warning-line text-warning':
+                            item.notificationType === 3,
+                        }"
+                      ></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+                      <div
+                        class="text-dark small mb-1"
+                        [class.fw-bold]="!item.isRead"
+                      >
+                        {{ item.title }}
+                      </div>
+                      <div class="text-muted small text-break mb-1">
+                        {{ item.message }}
+                      </div>
+                      <small class="text-secondary opacity-75 fs-xs">
+                        {{ item.createdDate | date: "yyyy-MM-dd, h:mm a" }}
+                      </small>
+                    </div>
+                  </a>
+                </div>
+
+                <div class="p-2 text-center border-top bg-light rounded-bottom">
+                  <button
+                    class="btn btn-link text-decoration-none btn-sm fw-semibold p-0"
+                    (click)="markAllAsRead()"
+                  >
+                    Mark all as read
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex d-lg-none justify-content-end">
+              <button type="button" class="th-menu-toggle">
+                <i class="fa-solid fa-bars"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<app-cart-sidebar></app-cart-sidebar>
+
+<div
+  class="popup-overlay"
+  (click)="closeAppointPopup()"
+  *ngIf="showAppointPopup"
+></div>
+<div class="popup-container w-lg-50" *ngIf="showAppointPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Book Pet Appointment</h3>
+    <span class="close-btn" (click)="closeAppointPopup()">×</span>
+  </div>
+  <div class="popup-body h-lg-50" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #productForm="ngForm">
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Pet Name </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.petName"
+                  name="petName"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Type </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.petType"
+                  name="petType"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Breed </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.breed"
+                  name="breed"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Gender </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.gender"
+                  name="gender"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Age </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.age"
+                  name="age"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Owner Name </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.ownerName"
+                  name="ownerName"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Phone </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.phoneNumber"
+                  name="ownerName"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Address </label>
+                <input
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.address"
+                  name="address"
+                />
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Appointment Date </label>
+                <input
+                  type="date"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.appointmentDate"
+                  name="appointmentDate"
+                  [min]="todayDate"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Appointment Time </label>
+                <input
+                  type="time"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.appointmentTime"
+                  name="appointmentTime"
+                />
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Reason For Visit</label>
+                <textarea
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.reasonForVisit"
+                  name="reasonForVisit"
+                >
+                </textarea>
+              </div>
+
+              <!-- <div class="col-md-4 mb-3">
+                <label class="form-label">Remarks</label>
+                <textarea
+                  type="text"
+                  class="form-control"
+                  [(ngModel)]="headerService.appointModel.remarks"
+                  name="remarks"
+                >
+                </textarea>
+              </div> -->
+            </div>
+            <!-- Action Buttons -->
+            <div class="d-flex gap-2 mt-3">
+              <button
+                type="button" 
+                class="btn btn-primary"
+                (click)="saveAppointment()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                <!-- {{ selectedProductId ? "Update Product" : "Save Product" }} -->
+                Save Appointment
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="resetAppointment()"
+              > 
+                Reset Appointment
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+<button
+  class="btn btn-secondary btn-sm border-radius-30 fixed-appointment-btn d-none d-md-block"
+  (click)="openAppointPopup()"
+>
+  Book Appointment
+</button>
+<!-- Festival offer popup -->
+<div *ngIf="latestPromotionObj">
+  <div *ngIf="showOffer" class="offer-overlay" (click)="closeOffer()">
+    <div
+      class="offer-box"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Dashain Offer"
+      (click)="$event.stopPropagation()"
+    >
+      <button class="offer-close" (click)="closeOffer()" aria-label="Close">
+        &times;
+      </button>
+
+      <div class="offer-content">
+        <span class="offer-tag" *ngIf="latestPromotionObj?.promotionName"
+          >✨ {{ latestPromotionObj.promotionName }}</span
+        >
+        <h2 *ngIf="latestPromotionObj?.promotionTitle">
+          {{ latestPromotionObj.promotionTitle }}
+        </h2>
+        <p class="offer-discount">
+          Upto
+          <strong>
+            {{
+              latestPromotionObj.discountType === "PERCENT"
+                ? latestPromotionObj.discountValue + "%"
+                : "Rs. " + (latestPromotionObj.discountValue | number: "1.2-2")
+            }}</strong
+          >
+        </p>
+        <img
+          *ngIf="getBannerUrl(latestPromotionObj.bannerImage)"
+          [src]="getBannerUrl(latestPromotionObj.bannerImage)"
+          alt="Banner"
+          style="width: 200px; object-fit: content"
+          (error)="$any($event.target).style.display = 'none'"
+        />
+        <p class="offer-sub" *ngIf="latestPromotionObj?.description">
+          {{ latestPromotionObj.description }}
+        </p>
+
+        <p class="offer-date">
+          Offer valid:
+          <span class="offer-start-date">
+            {{ latestPromotionObj.startDate | date: "yyyy-MM-dd" }}</span
+          >
+          –
+          <span class="offer-end-date">
+            {{ latestPromotionObj.endDate | date: "yyyy-MM-dd" }}</span
+          >
+        </p>
+        <a routerLink="/shop" class="offer-btn" (click)="closeOffer()"
+          >Shop Now</a
+        >
+        <p class="offer-call">📞 Call: 9844-517817</p>
+      </div>
+    </div>
+  </div>
+</div>

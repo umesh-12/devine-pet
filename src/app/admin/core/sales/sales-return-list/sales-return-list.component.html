@@ -1,0 +1,235 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Sales Return List -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Sales Return List</h3>
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search Invoice..."
+            name="searchText"
+            [(ngModel)]="searchTerm"
+            (input)="filterSalesReturn()"
+          />
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-68">
+                  <table class="table" style="width: 100%">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 90px">S.N.</th>
+                        <th>Return No</th>
+                        <th>Original InvoiceNo</th>
+                        <th>Order Number</th>
+                        <th>Customer Name</th>
+                        <th>Return Date</th>
+                        <th style="text-align: right">Total Return Amount</th>
+                        <th>Return Reason</th>
+                        <th>Remarks</th>
+                        <th style="text-align: right; padding-right: 20px">
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let item of paginatedItems; let i = index"
+                        class="text-center"
+                      >
+                        <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+                        <td>{{ item.returnNo }}</td>
+                        <td>{{ item.originalInvoiceNo }}</td>
+                        <td>{{ item.orderNumber }}</td>
+                        <td>{{ item.customerName }}</td>
+                        <td>{{ item.returnDate | date: "yyyy-MM-dd" }}</td>
+                        <td style="text-align: right">
+                          {{ item.totalReturnAmount }}
+                        </td>
+                        <td>{{ item.returnReason }}</td>
+                        <td>{{ item.remarks }}</td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openSalesReturn(item.salesReturnId)"
+                            >
+                              View
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+
+                      <tr *ngIf="isLoading && !showSalesReturnPopup">
+                        <td colspan="10" class="text-center text-muted py-3">
+                          Loading...
+                        </td>
+                      </tr>
+                      <tr
+                        *ngIf="
+                          !isLoading && filteredSalesReturnList.length === 0
+                        "
+                      >
+                        <td colspan="10" class="text-center text-muted py-3">
+                          No sales returns found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Pagination -->
+              <div
+                class="d-flex justify-content-between align-items-center px-3 py-2"
+                *ngIf="filteredSalesReturnList.length > 0"
+              >
+                <div class="text-muted">
+                  Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                  {{
+                    mathMin(
+                      currentPage * pageSize,
+                      filteredSalesReturnList.length
+                    )
+                  }}
+                  of {{ filteredSalesReturnList.length }} entries
+                </div>
+                <ul class="pagination mb-0">
+                  <li class="page-item" [class.disabled]="currentPage === 1">
+                    <a
+                      class="page-link"
+                      href="javascript:void(0)"
+                      (click)="setPage(currentPage - 1)"
+                      >Prev</a
+                    >
+                  </li>
+                  <li
+                    class="page-item"
+                    *ngFor="let page of pageNumbers"
+                    [class.active]="page === currentPage"
+                  >
+                    <a
+                      class="page-link"
+                      href="javascript:void(0)"
+                      (click)="setPage(page)"
+                      >{{ page }}</a
+                    >
+                  </li>
+                  <li
+                    class="page-item"
+                    [class.disabled]="currentPage === totalPages"
+                  >
+                    <a
+                      class="page-link"
+                      href="javascript:void(0)"
+                      (click)="setPage(currentPage + 1)"
+                      >Next</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Sales Return Products Popup Modal -->
+<div
+  class="popup-overlay"
+  (click)="closeSalesReturn()"
+  *ngIf="showSalesReturnPopup"
+></div>
+<div
+  class="popup-container w-lg-60"
+  *ngIf="showSalesReturnPopup"
+  style="z-index: 9999"
+>
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Sales Return Products</h3>
+    <span class="close-btn" (click)="closeSalesReturn()">×</span>
+  </div>
+  <div class="popup-body h-lg-80" style="overflow-y: auto">
+    <!-- Header info -->
+    <div class="mb-3 px-3" *ngIf="salesReturnDetail">
+      <div class="row">
+        <div class="col-md-4">
+          <strong>Return No:</strong> {{ salesReturnDetail.returnNo }}
+        </div>
+        <div class="col-md-4">
+          <strong>Invoice No:</strong> {{ salesReturnDetail.originalInvoiceNo }}
+        </div>
+        <div class="col-md-4">
+          <strong>Customer:</strong> {{ salesReturnDetail.customerName }}
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body px-0">
+      <div class="row">
+        <div class="card-table">
+          <div class="table-responsive-sm">
+            <div class="table__wrapper table__wrapper-68">
+              <table class="table" style="width: 100%">
+                <thead class="table__head">
+                  <tr>
+                    <th style="width: 90px">S.N.</th>
+                    <th>Product Code</th>
+                    <th>Product Name</th>
+                    <th style="text-align: right">Quantity</th>
+                    <th style="text-align: right">Unit Price</th>
+                    <th style="text-align: right">Discount</th>
+                    <th style="text-align: right">Return Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let p of salesReturnProduct; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ p.productCode }}</td>
+                    <td>{{ p.productName }}</td>
+                    <td style="text-align: right">{{ p.quantity }}</td>
+                    <td style="text-align: right">{{ p.unitPrice }}</td>
+                    <td style="text-align: right">{{ p.discountAmount }}</td>
+                    <td style="text-align: right">{{ p.returnAmount }}</td>
+                  </tr>
+
+                  <tr *ngIf="isLoading">
+                    <td colspan="7" class="text-center text-muted py-3">
+                      Loading...
+                    </td>
+                  </tr>
+                  <tr *ngIf="!isLoading && salesReturnProduct.length === 0">
+                    <td colspan="7" class="text-center text-muted py-3">
+                      No products found.
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot *ngIf="salesReturnProduct.length > 0">
+                  <tr>
+                    <td colspan="6" style="text-align: right">
+                      <strong>Total</strong>
+                    </td>
+                    <td style="text-align: right">
+                      <strong>{{ totalReturnAmount }}</strong>
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

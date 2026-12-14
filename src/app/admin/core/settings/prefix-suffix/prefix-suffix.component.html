@@ -1,0 +1,347 @@
+<div class="body-layout admin">
+  <div class="row">
+    <!-- Prefix Suffix List Section -->
+    <div class="col-lg-12 mb-4">
+      <div class="card shadow-sm">
+        <div class="btn-wrap-custom mb-4">
+          <button class="btn btn-primary btn-sm" (click)="openPopup()">
+            Add Prefix Suffix
+          </button>
+        </div>
+        <div
+          class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+        >
+          <h3 class="mb-0">Prefix Suffix List</h3>
+
+          <input
+            type="text"
+            class="search-input form-control"
+            style="width: 250px"
+            placeholder="Search prefix, suffix, voucher..."
+            [(ngModel)]="searchTerm"
+            (input)="filterPrefixSuffixes()"
+          />
+        </div>
+
+        <div class="card-body px-0">
+          <div class="row">
+            <div class="card-table">
+              <div class="table-responsive-sm">
+                <div class="table__wrapper table__wrapper-54">
+                  <table class="table" style="width: 100%; text-align: center">
+                    <thead class="table__head">
+                      <tr>
+                        <th style="width: 70px">S.N.</th>
+                        <th>Voucher Type</th>
+                        <th>Fiscal Year</th>
+                        <th>Prefix</th>
+                        <th>Suffix</th>
+                        <th>Start Index</th>
+                        <th>Updated Index</th>
+                        <th>Status</th>
+                        <th
+                          style="
+                            width: 150px;
+                            padding-right: 20px;
+                          "
+                        >
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let item of paginatedItems; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * pageSize + i + 1 }}
+                        </td>
+                        <td>
+                          <strong>{{ item.voucherName || "N/A" }}</strong>
+                        </td>
+                        <td>{{ item.fiscalYear || "N/A" }}</td>
+                        <td>{{ item.prefix || "-" }}</td>
+                        <td>{{ item.suffix || "-" }}</td>
+                        <td>{{ item.startIndex }}</td>
+                        <td>{{ item.updatedIndex }}</td>
+                        <td>
+                          <span
+                            [class]="
+                              item.status ? 'text-success' : 'text-danger'
+                            "
+                          >
+                            {{ item.status ? "Active" : "Inactive" }}
+                          </span>
+                        </td>
+                        <td>
+                          <div class="d-flex gap-2 justify-content-end">
+                            <button
+                              class="btn btn-sm btn-primary me-2"
+                              (click)="openPopup(item.prefixSuffixId)"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              class="btn btn-sm btn-danger"
+                              (click)="deletePrefixSuffix(item.prefixSuffixId)"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr *ngIf="filterPrefixSuffix.length === 0">
+                        <td colspan="9" class="text-center text-muted py-3">
+                          No prefix suffix records found.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div
+                  class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                  *ngIf="filterPrefixSuffix.length > 0"
+                >
+                  <span class="text-muted small">
+                    Showing {{ (currentPage - 1) * pageSize + 1 }} to
+                    {{
+                      mathMin(currentPage * pageSize, filterPrefixSuffix.length)
+                    }}
+                    of {{ filterPrefixSuffix.length }} entries
+                  </span>
+
+                  <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0">
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === 1"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage - 1)"
+                          aria-label="Previous"
+                        >
+                          <span aria-hidden="true">&laquo;</span>
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        *ngFor="let page of pageNumbers"
+                        [class.active]="currentPage === page"
+                      >
+                        <button class="page-link" (click)="setPage(page)">
+                          {{ page }}
+                        </button>
+                      </li>
+
+                      <li
+                        class="page-item"
+                        [class.disabled]="currentPage === totalPages"
+                      >
+                        <button
+                          class="page-link"
+                          (click)="setPage(currentPage + 1)"
+                          aria-label="Next"
+                        >
+                          <span aria-hidden="true">&raquo;</span>
+                        </button>
+                      </li>
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Popup Modal -->
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-lg-40" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">
+      {{
+        selectedPrefixSuffixId ? "Update Prefix Suffix" : "Add Prefix Suffix"
+      }}
+    </h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body" style="overflow-y: auto">
+    <div class="table-responsive-sm">
+      <div class="card p-0">
+        <div class="card-body">
+          <form #prefixSuffixForm="ngForm">
+            <div class="row">
+              <!-- Voucher Type -->
+              <!-- <div class="col-md-6 mb-3">
+                <label class="form-label required">Voucher Type *</label>
+                <select
+                  id="voucherTypeId"
+                  name="voucherTypeId"
+                  class="form-control"
+                >
+                  <option value="0">--Select--</option>
+                  <option
+                    *ngFor="let v of voucherTypeList"
+                    [value]="v.voucherTypeId"
+                  >
+                    {{ v.voucherName }}
+                  </option>
+                </select>
+              </div> -->
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Branch Name *</label>
+                <select
+                  id="branchId"
+                  name="branchId"
+                  class="form-control"
+                  data-placeholder="--Select--"
+                >
+
+                  <option
+                    *ngFor="let f of branchList"
+                    [value]="f.branchId"
+                  >
+                    {{ f.branchName }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Voucher Type *</label>
+                <select
+                  id="voucherTypeId"
+                  name="voucherTypeId"
+                  class="form-control"
+                  data-placeholder="--Select--"
+                >
+                  <option value="9">Voucher</option>
+                </select>
+              </div>
+
+              <!-- Fiscal Year -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Fiscal Year *</label>
+                <select
+                  id="fiscalYearId"
+                  name="fiscalYearId"
+                  class="form-control"
+                  data-placeholder="--Select--"
+                >
+                  <option></option>
+                  <option
+                    *ngFor="let f of fiscalYearList"
+                    [value]="f.fiscalYearId"
+                  >
+                    {{ f.fiscalYear }}
+                  </option>
+                </select>
+              </div>
+
+              <!-- Prefix -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Prefix</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.prefixSuffixModel.prefix"
+                  name="prefix"
+                  class="form-control"
+                  placeholder="e.g. INV-"
+                />
+              </div>
+
+              <!-- Suffix -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Suffix</label>
+                <input
+                  type="text"
+                  [(ngModel)]="service.prefixSuffixModel.suffix"
+                  name="suffix"
+                  class="form-control"
+                  placeholder="e.g. /2081"
+                />
+              </div>
+
+              <!-- Start Index -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label required">Start Index *</label>
+                <input
+                  type="number"
+                  [(ngModel)]="service.prefixSuffixModel.startIndex"
+                  name="startIndex"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Updated Index -->
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Updated Index</label>
+                <input
+                  type="number"
+                  [(ngModel)]="service.prefixSuffixModel.updatedIndex"
+                  name="updatedIndex"
+                  class="form-control"
+                />
+              </div>
+
+              <!-- Narration -->
+              <div class="col-md-12 mb-3">
+                <label class="form-label">Narration</label>
+                <textarea
+                  rows="2"
+                  [(ngModel)]="service.prefixSuffixModel.narration"
+                  name="narration"
+                  class="form-control"
+                ></textarea>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Status</label>
+
+                <select
+                  data-placeholder="--Select--"
+                  name="status"
+                  id="status"
+                  class="form-control"
+                >
+                  <option value="true">Show</option>
+                  <option value="false">Hide</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="flex-wrap gap-2 d-flex mt-4">
+              <button
+                type="button"
+                class="btn btn-primary w-48"
+                (click)="savePrefixSuffix()"
+                [disabled]="isLoading"
+              >
+                <span
+                  *ngIf="isLoading"
+                  class="spinner-border spinner-border-sm me-1"
+                ></span>
+                {{ selectedPrefixSuffixId ? updateData : saveData }}
+              </button>
+
+              <button
+                type="button"
+                class="btn btn-danger w-48"
+                (click)="reset()"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>

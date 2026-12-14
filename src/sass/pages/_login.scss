@@ -1,0 +1,11 @@
+@use "sass:color";
+@use "../abstracts/variables" as vars;
+
+.btn-login {
+  height: 37px !important;
+  border-radius: 30px;
+}
+
+.dropdown-item {
+  padding: 0 12px;
+}

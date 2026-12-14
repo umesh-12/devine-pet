@@ -1,0 +1,303 @@
+<div class="body-layout admin">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-lg-12 mb-4">
+        <div class="card shadow-sm">
+          <!-- Header & Search -->
+
+          <div
+            class="card-header d-flex justify-content-between align-items-center pt-0 pe-0"
+          >
+            <h3 class="mb-0">Order List</h3>
+
+            <input
+              type="text"
+              class="search-input form-control"
+              style="width: 280px"
+              placeholder="Search , name, category..."
+              [value]="searchTerm"
+              (input)="onSearch($event)"
+            />
+          </div>
+          <div class="card-body">
+            <div class="card-table">
+              <div class="table__wrapper table__wrapper-70">
+                <table class="table" style="width: 130%;">
+                  <thead class="table__head">
+                    <tr>
+                      <th style="width: 90px">S.N.</th>
+                      <th>Order Id</th>
+                      <th>Customer Name</th>
+                      <th>Phone</th>
+                      <th>Email</th>
+                      <th>Address</th>
+                      <th>City</th>
+                      <th>Landmark</th>
+                      <th>Order Date</th>
+                      <th>Order Status</th>
+                      <th>Total Amount</th>
+                      <th style="width: 320px">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <!-- डेटा भएको बेला Row देखाउने -->
+                    <ng-container *ngIf="!isLoading && orderList.length > 0">
+                      <tr *ngFor="let item of paginatedOrder; let i = index">
+                        <td class="text-center">
+                          {{ (currentPage - 1) * orderPerPage + i + 1 }}
+                        </td>
+                        <td class="text-center">#{{ item.orderId }}</td>
+                        <td class="text-center">{{ item.customerName }}</td>
+                        <td class="text-center">{{ item.phone }}</td>
+                        <td class="text-center">{{ item.email }}</td>
+                        <td class="text-center">{{ item.address }}</td>
+                        <td class="text-center">{{ item.city }}</td>
+                        <td class="text-center">{{ item.landmark }}</td>
+                        <td class="text-center">
+                          {{ item.orderDate | date: "yyyy-MM-dd" }}
+                        </td>
+
+                        <td class="text-center">
+                          <span
+                            class="badge"
+                            [ngClass]="{
+                              'bg-secondary':
+                                item.orderStatus == '1' ||
+                                item.orderStatus == 1,
+                              'bg-info text-dark':
+                                item.orderStatus == '2' ||
+                                item.orderStatus == 2,
+                              'bg-warning text-dark':
+                                item.orderStatus == '3' ||
+                                item.orderStatus == 3,
+                              'bg-danger':
+                                item.orderStatus == '4' ||
+                                item.orderStatus == 4,
+                              'bg-success':
+                                item.orderStatus == '5' ||
+                                item.orderStatus == 5,
+                            }"
+                          >
+                            {{
+                              item.orderStatus == "1"
+                                ? "PENDING"
+                                : item.orderStatus == "2"
+                                  ? "CONFIRMED"
+                                  : item.orderStatus == "3"
+                                    ? " SHIPPED / OUT FOR DELIVERY"
+                                    : item.orderStatus == "4"
+                                      ? "CANCELLED"
+                                      : item.orderStatus == "5"
+                                        ? "DELIVERED"
+                                        : "PENDING"
+                            }}
+                          </span>
+                        </td>
+
+                        <td>Rs. {{ item.totalAmount }}</td>
+                        <td >
+                          <button
+                            class="btn btn-sm btn-primary me-1"
+                            (click)="openPopup(item.orderId)"
+                          >
+                            <i class="fa fa-eye"></i> View
+                          </button>
+                          <button
+                            class="btn btn-sm btn-secondary me-1"
+                            [class.Disabled]="item.orderStatus == '5'"
+                            (click)="openPopupStatus(item)"
+                          >
+                            <i class="fa fa-eye"></i> Status
+                          </button>
+
+                          <button
+                            *ngIf="item.orderStatus == '5'"
+                            class="btn btn-sm btn-secondary me-1"
+                            (click)="openPrintBill(item.invoiceNo)"
+                          >
+                            <i class="fa fa-print"></i> Bill Print
+                          </button>
+                        </td>
+                      </tr>
+                    </ng-container>
+
+                    <!-- डेटा load भइ नसकेको वा खाली भएको बेला Message देखाउने -->
+                    <tr *ngIf="!isLoading && orderList.length === 0">
+                      <td colspan="11" class="text-center py-4">
+                        <strong>No orders found.</strong>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <!-- Pagination Footer -->
+              <div
+                class="d-flex justify-content-between align-items-center px-4 py-3 border-top"
+                *ngIf="filterOrderList.length > 0"
+              >
+                <span class="text-muted small">
+                  Showing {{ (currentPage - 1) * orderPerPage + 1 }} to
+                  {{
+                    currentPage * orderPerPage > filterOrderList.length
+                      ? filterOrderList.length
+                      : currentPage * orderPerPage
+                  }}
+                  of {{ filterOrderList.length }} entries
+                </span>
+
+                <nav aria-label="Page navigation">
+                  <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" [class.disabled]="currentPage === 1">
+                      <button
+                        class="page-link"
+                        (click)="changePage(currentPage - 1)"
+                      >
+                        &laquo;
+                      </button>
+                    </li>
+                    <li
+                      class="page-item"
+                      *ngFor="let page of getPagesArray()"
+                      [class.active]="currentPage === page"
+                    >
+                      <button class="page-link" (click)="changePage(page)">
+                        {{ page }}
+                      </button>
+                    </li>
+                    <li
+                      class="page-item"
+                      [class.disabled]="currentPage === totalPages"
+                    >
+                      <button
+                        class="page-link"
+                        (click)="changePage(currentPage + 1)"
+                      >
+                        &raquo;
+                      </button>
+                    </li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="popup-overlay" (click)="closePopup()" *ngIf="showPopup"></div>
+<div class="popup-container w-520" *ngIf="showPopup">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Order Product List</h3>
+    <span class="close-btn" (click)="closePopup()">×</span>
+  </div>
+  <div class="popup-body">
+    <div class="table-responsive-sm">
+      <table style="width: 100%" class="table-1">
+        <thead>
+          <tr>
+            <th style="width: 120px">Serial No.</th>
+            <th>Product Name</th>
+            <th>Product Image</th>
+            <th>Qty</th>
+            <th>Price</th>
+            <th style="width: 140px">Total Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of productList; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td>{{ item.productName }}</td>
+            <td><img src="{{apiBaseUrlForProduct + '/' + item.productImage}}" alt="" style="width: 110px; height: 100px; object-fit: contain;"> </td>
+            <td>{{ item.quantity }}</td>
+            <td>{{ item.unitPrice | number: "1.2-2" }}</td>
+            <td class="text-end">{{ item.totalAmount | number: "1.2-2" }}</td>
+          </tr>
+          <tr *ngIf="productList.length > 0">
+            <td colspan="5" class="text-end">
+              <strong> Total Sum</strong>
+            </td>
+            <td class="text-end">
+              <strong>{{ calculateGrandTotal() | number: "1.2-2" }}</strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<div
+  class="popup-overlay"
+  (click)="closePopupStatus()"
+  *ngIf="showPopupStatus"
+></div>
+<div class="popup-container w-520" *ngIf="showPopupStatus">
+  <div class="popup-header">
+    <h3 class="mb-0 section-title">Change Status</h3>
+    <span class="close-btn" (click)="closePopupStatus()">×</span>
+  </div>
+
+  <div class="popup-body">
+    <form>
+      <select
+        [(ngModel)]="selectedStatus"
+        name="orderStatus"
+        id="status"
+        class="d-flex gap-2 w-100"
+      >
+        <option value="">Select Status</option>
+        <option value="1">Pending</option>
+        <option value="2">Confirmed</option>
+
+        <option value="3">Shipped / Out for Delivery</option>
+        <option value="4">Cancelled</option>
+        <option value="5">Delivered</option>
+      </select>
+
+      <div class="mt-3">
+        <button
+          type="button"
+          class="btn btn-sm btn-primary me-1"
+          [disabled]="isLoading"
+          (click)="submitStatus(selectedItem.orderId)"
+        >
+          {{ isLoading ? "Submitting..." : "Submit" }}
+        </button>
+      </div>
+    </form>
+  </div>
+  <div class="popup-footer"></div>
+</div>
+
+<!-- Loading Spinner Overlay -->
+<div *ngIf="isLoading" class="loader-overlay">
+  <svg
+    width="50"
+    height="50"
+    viewBox="0 0 50 50"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <circle
+      cx="25"
+      cy="25"
+      r="20"
+      fill="none"
+      stroke="#ccc"
+      stroke-width="5"
+      stroke-linecap="round"
+      stroke-dasharray="80 45"
+    >
+      <animateTransform
+        attributeName="transform"
+        type="rotate"
+        from="0 25 25"
+        to="360 25 25"
+        dur="0.8s"
+        repeatCount="indefinite"
+      />
+    </circle>
+  </svg>
+</div>

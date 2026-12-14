@@ -1,0 +1,139 @@
+<app-header></app-header>
+
+<div class="bread">
+  <div class="container">
+    <div class="breadcrumb-outer">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Contact us</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+<section class="contact-page p-t-32 p-b-60">
+  <div class="container">
+    <div class="contact-icons grid grid--3">
+      <div class="contact-icon">
+        <i class="fas fa-phone-alt"></i>
+        <h4 class="m-b-8">Phone Number</h4>
+        <p>
+          <a href="tel:+977 984-1986181">984-1986181, </a>
+          <a href="tel:+977 984-1333534">984-1333534</a>
+        </p>
+      </div>
+
+      <div class="contact-icon">
+        <i class="far fa-envelope"></i>
+        <h4 class="m-b-8">Mail Us</h4>
+        <p>
+          <a href="mailto:divineveterinary@gmail.com">
+            divineveterinary&#64;gmail.com
+          </a>
+        </p>
+      </div>
+
+      <div class="contact-icon">
+        <i class="fas fa-map-marker-alt"></i>
+        <h4 class="m-b-8">Address</h4>
+        <p>Sinamangal, Kathmandu, Nepal</p>
+      </div>
+    </div>
+    <div class="row p-t-40">
+      <div class="col-lg-12 mt-4 mt-lg-0">
+        <div class="map-wrap">
+
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d883.1515043077446!2d85.34807204022265!3d27.6985693448208!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39eb1900562ca34d%3A0x328078e41cec4670!2sDivine%20veterinary%20clinic%20%2C%20sinamangal!5e0!3m2!1sen!2snp!4v1789372836942!5m2!1sen!2snp" width="600" height="460" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+        </div>
+      </div>
+
+      <!-- <div class="col-lg-6">
+        <div class="contact-box">
+          <h2>Get In Touch</h2>
+          <div class="contact-text">
+            Fill out the form below if you have any questions or concerns. All
+            fields marked with an * are required. Thank you for your interest.
+            We will get back with you shortly.
+          </div>
+
+          <form #contactForm="ngForm" class="contact-form">
+            <div class="row">
+              <div class="form-group col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="First Name"
+                  name="firstName"
+                  [(ngModel)]="contactModel.firstName"
+                  required
+                />
+              </div>
+
+              <div class="form-group col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Last Name"
+                  name="lastName"
+                  [(ngModel)]="contactModel.lastName"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="form-group col-md-6">
+                <input
+                  type="email"
+                  class="form-control"
+                  placeholder="Email Address"
+                  name="email"
+                  [(ngModel)]="contactModel.email"
+                  required
+                  email
+                />
+              </div>
+
+              <div class="form-group col-md-6">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Phone Number"
+                  name="phoneNumber"
+                  [(ngModel)]="contactModel.phoneNumber"
+                  required
+                  pattern="[0-9]{10}"
+                />
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="form-group col-md-12">
+                <textarea
+                  class="form-control"
+                  rows="5"
+                  placeholder="Message"
+                  name="message"
+                  [(ngModel)]="contactModel.message"
+                  required
+                >
+                </textarea>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-primary w-100"
+              (click)="submitContact(contactForm)"
+            >
+              Message
+            </button>
+          </form>
+        </div>
+      </div> -->
+    </div>
+  </div>
+</section>
+<app-footer></app-footer>
